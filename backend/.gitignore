@@ -1,0 +1,19 @@
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Dependencias
+node_modules/
+
+# Logs
+npm-debug.log*
+*.log
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Archivos cargados por los usuarios
+uploads/*
+!uploads/.gitkeep
