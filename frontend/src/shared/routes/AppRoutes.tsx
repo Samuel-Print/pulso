@@ -1,0 +1,9 @@
+import { Routes, Route } from "react-router-dom";
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<h1>Inicio Ejemplo</h1>} />
+    </Routes>
+  );
+}
