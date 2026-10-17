@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Pulso - Color tokens (CSS custom properties)
+   Source: Figma file "Pulso - Diseño de interfaz", collection "Pulso / Colores"
+   Usage: always reference with var(), e.g. background: var(--brand-borgona);
+   Never hard-code the hex values in components.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     Brand
+     ------------------------------------------------------------------------ */
+  --brand-ink: #11161b;             /* primary dark text and dark buttons */
+  --brand-night: #0c1013;           /* dark page background (hero, nav, sidebar) */
+  --brand-panel: #12181d;           /* dark panels and cards */
+  --brand-panel-2: #161d23;         /* secondary dark panel */
+  --brand-line-dark: #232c33;       /* borders on dark backgrounds */
+  --brand-accent: #e5718f;          /* accent on dark backgrounds (replaces the old lime) */
+  --brand-accent-hover: #ee8aa5;    /* hover / pressed state of the accent */
+  --brand-borgona: #7a1f3d;         /* large burgundy sections; use white text on top */
+
+  /* ------------------------------------------------------------------------
+     Surfaces
+     ------------------------------------------------------------------------ */
+  --surface-paper: #f2f3ef;         /* light page background */
+  --surface-white: #ffffff;         /* cards, inputs, light buttons */
+  --surface-chip: #e6e8e3;          /* chips, tabs, progress tracks */
+  --surface-placeholder: #e8ebe5;   /* image placeholders */
+  --surface-accent-soft: #f6e3e9;   /* soft burgundy tint for tags and backgrounds */
+
+  /* ------------------------------------------------------------------------
+     Text
+     ------------------------------------------------------------------------ */
+  --text-body: #2b343c;             /* body text */
+  --text-body-2: #3a434c;           /* secondary body text */
+  --text-mute: #5c6670;             /* muted text, labels, captions */
+  --text-soft: #b8c0c7;             /* soft text on dark backgrounds */
+  --text-soft-2: #9aa4ad;           /* softer text on dark backgrounds */
+
+  /* ------------------------------------------------------------------------
+     Lines and borders
+     ------------------------------------------------------------------------ */
+  --line-default: #dcdfda;          /* default border */
+  --line-subtle: #eceeea;           /* very light divider */
+  --line-border: #cbd0cb;           /* stronger border (inputs, cards) */
+
+  /* ------------------------------------------------------------------------
+     Map
+     ------------------------------------------------------------------------ */
+  --map-base: #e7eae3;              /* map ground */
+  --map-water: #c8dde7;             /* rivers and water */
+  --map-park: #d3e3cb;              /* parks and green areas */
+
+  /* ------------------------------------------------------------------------
+     Business status (dot color + matching tint for tags and backgrounds)
+     ------------------------------------------------------------------------ */
+  --status-normal: #14a05e;         /* open / working normally */
+  --status-normal-tint: #ddf3e7;
+  --status-parcial: #e39b00;        /* partially working */
+  --status-parcial-tint: #fbefcf;
+  --status-domicilios: #2d6be4;     /* delivery only */
+  --status-domicilios-tint: #dce7fb;
+  --status-cerrado: #6c7782;        /* temporarily closed */
+  --status-cerrado-tint: #e6e8ea;
+  --status-recuperacion: #8a4fd6;   /* in recovery */
+  --status-recuperacion-tint: #eadff8;
+
+  /* ------------------------------------------------------------------------
+     Colors used in the design but NOT yet defined as Figma variables.
+     Names are suggestions inferred from the layer names; create them in
+     Figma with the same names to keep design and code in sync.
+     ------------------------------------------------------------------------ */
+  --text-on-dark: #f4f5f2;          /* light text on dark backgrounds */
+  --text-placeholder: #8d97a0;      /* check icons and placeholders */
+  --map-label: #7c877f;             /* map zone labels */
+  --map-road: #f8f9f6;              /* map roads */
+  --status-normal-dark: #0e7a48;    /* dark green text for met requirements */
+  --line-dark-2: #3a454e;           /* border of the "Ingresar" button on dark */
+  --line-dark-3: #2a333b;           /* extra borders on dark backgrounds */
+  --surface-dark-3: #1d262d;        /* footer background */
+}

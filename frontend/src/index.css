@@ -1,111 +1,58 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import "tailwindcss";
+@import "./shared/styles/tokens.css";
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+@theme inline {
+  /* Brand */
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-night: var(--brand-night);
+  --color-brand-panel: var(--brand-panel);
+  --color-brand-panel-2: var(--brand-panel-2);
+  --color-brand-line-dark: var(--brand-line-dark);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-hover: var(--brand-accent-hover);
+  --color-brand-borgona: var(--brand-borgona);
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Surfaces */
+  --color-surface-paper: var(--surface-paper);
+  --color-surface-white: var(--surface-white);
+  --color-surface-chip: var(--surface-chip);
+  --color-surface-placeholder: var(--surface-placeholder);
+  --color-surface-accent-soft: var(--surface-accent-soft);
+  --color-surface-dark-3: var(--surface-dark-3);
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-}
+  /* Text */
+  --color-body: var(--text-body);
+  --color-body-2: var(--text-body-2);
+  --color-mute: var(--text-mute);
+  --color-soft: var(--text-soft);
+  --color-soft-2: var(--text-soft-2);
+  --color-on-dark: var(--text-on-dark);
+  --color-placeholder: var(--text-placeholder);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+  /* Lines */
+  --color-line-default: var(--line-default);
+  --color-line-subtle: var(--line-subtle);
+  --color-line-border: var(--line-border);
+  --color-line-dark-2: var(--line-dark-2);
+  --color-line-dark-3: var(--line-dark-3);
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
+  /* Map */
+  --color-map-base: var(--map-base);
+  --color-map-water: var(--map-water);
+  --color-map-park: var(--map-park);
+  --color-map-label: var(--map-label);
+  --color-map-road: var(--map-road);
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  /* Business status */
+  --color-status-normal: var(--status-normal);
+  --color-status-normal-tint: var(--status-normal-tint);
+  --color-status-normal-dark: var(--status-normal-dark);
+  --color-status-parcial: var(--status-parcial);
+  --color-status-parcial-tint: var(--status-parcial-tint);
+  --color-status-domicilios: var(--status-domicilios);
+  --color-status-domicilios-tint: var(--status-domicilios-tint);
+  --color-status-cerrado: var(--status-cerrado);
+  --color-status-cerrado-tint: var(--status-cerrado-tint);
+  --color-status-recuperacion: var(--status-recuperacion);
+  --color-status-recuperacion-tint: var(--status-recuperacion-tint);
 }
