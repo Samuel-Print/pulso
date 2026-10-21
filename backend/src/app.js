@@ -9,6 +9,9 @@ app.use(express.json());
 // Importar el middleware para verificar el JWT
 const verifyToken = require('./shared/middlewares/verifyToken');
 
+// Importar datos de ejemplo
+const establishmentRoutes = require('./establishments/establishments.routes');
+
 // Ruta pública: esta parte no requiere autenticación
 app.get('/', (req, res) => {
   res.json({
@@ -47,5 +50,8 @@ app.get('/api/protegida', verifyToken, (req, res) => {
     usuario: req.user
   });
 });
+
+// Ruta 
+app.use('/api/establishments', establishmentRoutes);
 
 module.exports = app;
