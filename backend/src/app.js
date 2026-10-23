@@ -48,4 +48,7 @@ app.get('/api/protegida', verifyToken, (req, res) => {
   });
 });
 
+// Rutas de autenticación
+app.use('/api/auth', require('./auth/auth.routes'));
+
 module.exports = app;
