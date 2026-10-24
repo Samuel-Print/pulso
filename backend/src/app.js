@@ -48,6 +48,18 @@ app.get('/api/protegida', verifyToken, (req, res) => {
   });
 });
 
+// HU-06: register an establishment (Admin and Seller)
+app.use('/api/establishments', require('./establishments/establishment.routes'));
+
+// If the request body is not valid JSON, answer 400 with a clear message
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      mensaje: 'El cuerpo de la solicitud no es un JSON válido. Revisa el formato e inténtalo de nuevo.'
+    });
+  }
+  next(err);
+});
 // Rutas de autenticación
 app.use('/api/auth', require('./auth/auth.routes'));
 
