@@ -60,5 +60,10 @@ app.use((err, req, res, next) => {
   }
   next(err);
 });
+// Rutas de autenticación
+app.use('/api/auth', require('./auth/auth.routes'));
+
+//Rutas de usuarios
+app.use('/api/users', require('./users/users.routes'));
 
 module.exports = app;
