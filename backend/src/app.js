@@ -5,6 +5,7 @@ const app = express();
 
 app.use(cors({ origin: process.env.FRONTEND_URL }));
 app.use(express.json());
+app.use('/api/establecimientos', require('./establishments/establishmentRoutes'));
 
 // Importar el middleware para verificar el JWT
 const verifyToken = require('./shared/middlewares/verifyToken');
