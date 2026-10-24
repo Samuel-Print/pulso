@@ -1,90 +1,149 @@
 // Datos de prueba temporales (mapa de establecimientos).
-// Se reemplazarán por la colección real de MongoDB.
 
 const establishments = [
   {
-    id: 'est-001',
+    _id: '671a12345678901234567890',
+    propietarioId: '671a12345678901234567891',
     nombre: 'Café Central',
     descripcion: 'Cafetería con bebidas y productos de panadería.',
-    categoria: 'Cafetería',
+    categoriaId: '671a12345678901234567892',
     direccion: 'Carrera 7, Pereira, Risaralda',
+    barrioSector: 'Centro',
+    zona: 'Urbana',
     telefono: '3000000001',
-    ubicacion: { lat: 4.8133, lng: -75.6961, actualizadaEn: '2026-10-21T08:30:00-05:00' },
-    modalidadesCompra: { domicilioPropio: true, whatsapp: true, instagram: true, rappi: false },
-    enlaces: { whatsapp: 'https://wa.me/573000000001', instagram: 'https://www.instagram.com/' },
-    horarios: {
-      lunes: { apertura: '08:00', cierre: '18:00' },
-      martes: { apertura: '08:00', cierre: '18:00' },
-      miercoles: { apertura: '08:00', cierre: '18:00' },
-      jueves: { apertura: '08:00', cierre: '18:00' },
-      viernes: { apertura: '08:00', cierre: '19:00' },
-      sabado: { apertura: '09:00', cierre: '19:00' },
-      domingo: null
+    correo: 'cafecentral@example.com',
+    horario: 'Lunes a sábado de 08:00 a 18:00',
+    estadoAtencion: 'abierto',
+    estadoNegocio: 'normal',
+    ultimaActualizacionPulso: '2026-10-21T13:30:00.000Z',
+    ubicacion: {
+      type: 'Point',
+      coordinates: [-75.6961, 4.8133]
     },
-    habilitado: true
+    redesSociales: [
+      {
+        red: 'instagram',
+        enlace: 'https://www.instagram.com/'
+      }
+    ],
+    canalesVenta: [
+      {
+        tipo: 'whatsapp',
+        enlace: 'https://wa.me/573000000001',
+        activo: true
+      },
+      {
+        tipo: 'presencial',
+        enlace: '',
+        activo: true
+      }
+    ],
+    activo: true
   },
   {
-    id: 'est-002',
+    _id: '671a12345678901234567893',
+    propietarioId: '671a12345678901234567891',
     nombre: 'Panadería El Trigal',
     descripcion: 'Panadería con productos frescos y servicio a domicilio.',
-    categoria: 'Panadería',
+    categoriaId: '671a12345678901234567894',
     direccion: 'Calle 14, Pereira, Risaralda',
+    barrioSector: 'Lago Uribe',
+    zona: 'Urbana',
     telefono: '3000000002',
-    ubicacion: { lat: 4.8087, lng: -75.6905, actualizadaEn: '2026-10-20T16:45:00-05:00' },
-    modalidadesCompra: { domicilioPropio: true, whatsapp: true, instagram: false, rappi: true },
-    enlaces: { whatsapp: 'https://wa.me/573000000002', instagram: null },
-     horarios: {
-      lunes: { apertura: '06:00', cierre: '18:00' },
-      martes: { apertura: '06:00', cierre: '18:00' },
-      miercoles: { apertura: '06:00', cierre: '18:00' },
-      jueves: { apertura: '06:00', cierre: '18:00' },
-      viernes: { apertura: '06:00', cierre: '18:00' },
-      sabado: { apertura: '06:00', cierre: '16:00' },
-      domingo: { apertura: '07:00', cierre: '12:00' }
+    correo: 'eltrigal@example.com',
+    horario: 'Lunes a viernes de 06:00 a 18:00; sábado de 06:00 a 16:00',
+    estadoAtencion: 'abierto',
+    estadoNegocio: 'normal',
+    ultimaActualizacionPulso: '2026-10-20T21:45:00.000Z',
+    ubicacion: {
+      type: 'Point',
+      coordinates: [-75.6905, 4.8087]
     },
-    habilitado: true
+    redesSociales: [],
+    canalesVenta: [
+      {
+        tipo: 'whatsapp',
+        enlace: 'https://wa.me/573000000002',
+        activo: true
+      },
+      {
+        tipo: 'domicilios',
+        enlace: '',
+        activo: true
+      },
+      {
+        tipo: 'presencial',
+        enlace: '',
+        activo: true
+      }
+    ],
+    activo: true
   },
   {
-    // Caso de prueba: sin ubicación (no debe aparecer en el mapa)
-    id: 'est-003',
+    // Sin ubicación: no debe aparecer en el mapa.
+    _id: '671a12345678901234567895',
+    propietarioId: '671a12345678901234567891',
     nombre: 'Restaurante Sin Ubicación',
     descripcion: 'Establecimiento de prueba sin coordenadas.',
-    categoria: 'Restaurante',
+    categoriaId: '671a12345678901234567896',
     direccion: 'Pereira, Risaralda',
+    barrioSector: 'Centro',
+    zona: 'Urbana',
     telefono: '3000000003',
-    ubicacion: { lat: null, lng: null, actualizadaEn: null },
-    modalidadesCompra: { domicilioPropio: false, whatsapp: false, instagram: false, rappi: false },
-    enlaces: { whatsapp: null, instagram: null },
-    horarios: {},
-    habilitado: true
+    correo: 'sinubicacion@example.com',
+    horario: 'Sin horario registrado',
+    estadoAtencion: 'cerrado',
+    estadoNegocio: 'cerrado_temporalmente',
+    ubicacion: null,
+    redesSociales: [],
+    canalesVenta: [],
+    activo: true
   },
   {
-    // Caso de prueba: deshabilitado (no debe aparecer en el mapa)
-    id: 'est-004',
+    // Inactivo: no debe aparecer en el mapa.
+    _id: '671a12345678901234567897',
+    propietarioId: '671a12345678901234567891',
     nombre: 'Tienda Deshabilitada',
     descripcion: 'Establecimiento de prueba inactivo.',
-    categoria: 'Tienda',
+    categoriaId: '671a12345678901234567898',
     direccion: 'Pereira, Risaralda',
+    barrioSector: 'Centro',
+    zona: 'Urbana',
     telefono: '3000000004',
-    ubicacion: { lat: 4.8100, lng: -75.6950, actualizadaEn: '2026-10-19T11:00:00-05:00' },
-    modalidadesCompra: { domicilioPropio: false, whatsapp: false, instagram: false, rappi: false },
-    enlaces: { whatsapp: null, instagram: null },
-    horarios: {},
-    habilitado: false
+    correo: 'tiendainactiva@example.com',
+    horario: 'Sin horario registrado',
+    estadoAtencion: 'cerrado',
+    estadoNegocio: 'cerrado_temporalmente',
+    ubicacion: {
+      type: 'Point',
+      coordinates: [-75.6950, 4.8100]
+    },
+    redesSociales: [],
+    canalesVenta: [],
+    activo: false
   },
   {
-    // Caso de prueba: latitud fuera de rango (no debe aparecer en el mapa)
-    id: 'est-005',
+    // Latitud inválida: no debe aparecer en el mapa.
+    _id: '671a12345678901234567899',
+    propietarioId: '671a12345678901234567891',
     nombre: 'Establecimiento con Coordenadas Inválidas',
     descripcion: 'Prueba de validación geográfica.',
-    categoria: 'Otros',
+    categoriaId: '671a12345678901234567890',
     direccion: 'Pereira, Risaralda',
+    barrioSector: 'Centro',
+    zona: 'Urbana',
     telefono: '3000000005',
-    ubicacion: { lat: 120, lng: -75.6900, actualizadaEn: null },
-    modalidadesCompra: { domicilioPropio: false, whatsapp: false, instagram: false, rappi: false },
-    enlaces: { whatsapp: null, instagram: null },
-    horarios: {},
-    habilitado: true
+    correo: 'coordenadasinvalidas@example.com',
+    horario: 'Sin horario registrado',
+    estadoAtencion: 'cerrado',
+    estadoNegocio: 'normal',
+    ubicacion: {
+      type: 'Point',
+      coordinates: [-75.6900, 120]
+    },
+    redesSociales: [],
+    canalesVenta: [],
+    activo: true
   }
 ];
 

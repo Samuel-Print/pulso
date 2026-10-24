@@ -1,52 +1,71 @@
 const establishments = require('./map.mock'); // con Mongo: require del modelo
 
-// solo ubicaciones reales y dentro de rango
+// Valida las coordenadas GeoJSON.
 const tieneUbicacionValida = (establecimiento) => {
-  const { lat, lng } = establecimiento.ubicacion || {};
+  const ubicacion = establecimiento.ubicacion;
+
+  if (
+    ubicacion?.type !== 'Point' ||
+    !Array.isArray(ubicacion.coordinates) ||
+    ubicacion.coordinates.length !== 2
+  ) {
+    return false;
+  }
+
+  const [lng, lat] = ubicacion.coordinates;
 
   return (
     typeof lat === 'number' &&
     typeof lng === 'number' &&
     Number.isFinite(lat) &&
     Number.isFinite(lng) &&
-    lat >= -90 && lat <= 90 && // la latitud debe estar entre -90 y 90
-    lng >= -180 && lng <= 180 && // la longitud debe estar entre -180 y 180
-    !(lat === 0 && lng === 0) // (0,0) suele ser un error de captura
+    lat >= -90 &&
+    lat <= 90 &&
+    lng >= -180 &&
+    lng <= 180 &&
+    !(lat === 0 && lng === 0)
   );
 };
 
-// Da al frontend solo lo necesario para el marcador y el popup
-const aFormatoMapa = (e) => ({
-  id: e.id,
-  nombre: e.nombre,
-  categoria: e.categoria,
-  direccion: e.direccion,
-  telefono: e.telefono,
-  lat: e.ubicacion.lat,
-  lng: e.ubicacion.lng,
-  actualizadaEn: e.ubicacion.actualizadaEn,
-  modalidadesCompra: e.modalidadesCompra,
-  enlaces: e.enlaces,
-  horarios: e.horarios
-});
+// Prepara los datos para el mapa.
+const aFormatoMapa = (e) => {
+  const [lng, lat] = e.ubicacion.coordinates;
 
-// obtiene los establecimientos que se muestran en el mapa.
+  return {
+    id: e._id.toString(),
+    nombre: e.nombre,
+    descripcion: e.descripcion,
+    categoriaId: e.categoriaId,
+    direccion: e.direccion,
+    barrioSector: e.barrioSector,
+    zona: e.zona,
+    telefono: e.telefono,
+    lat,
+    lng,
+    actualizadaEn: e.ultimaActualizacionPulso,
+    canalesVenta: e.canalesVenta || [],
+    redesSociales: e.redesSociales || [],
+    horario: e.horario,
+    estadoAtencion: e.estadoAtencion,
+    estadoNegocio: e.estadoNegocio
+  };
+};
+
+// Obtiene los establecimientos activos con ubicación válida.
 const getMapEstablishments = async () => {
-  
-  const lista = establishments;
-
-  return lista
-    .filter((e) => e.habilitado)          
-    .filter(tieneUbicacionValida)        
+  return establishments
+    .filter((e) => e.activo)
+    .filter(tieneUbicacionValida)
     .map(aFormatoMapa);
 };
 
-// ubicación de un establecimiento seleccionado
+// Obtiene un establecimiento seleccionado.
 const getMapEstablishmentById = async (id) => {
-  const lista = establishments; 
-
-  const encontrado = lista.find(
-    (e) => e.id === id && e.habilitado && tieneUbicacionValida(e)
+  const encontrado = establishments.find(
+    (e) =>
+      e._id === id &&
+      e.activo &&
+      tieneUbicacionValida(e)
   );
 
   return encontrado ? aFormatoMapa(encontrado) : null;
