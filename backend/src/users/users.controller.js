@@ -36,5 +36,4 @@ const crearControlador = (rol) => async (req, res) =>{
 //creamos los dos controladores para los roles
 module.exports = {
     registerSeller: crearControlador('vendedor'),
-    registerAdmin: crearControlador('administrador')
 }

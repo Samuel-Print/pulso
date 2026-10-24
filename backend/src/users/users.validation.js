@@ -7,7 +7,7 @@ const DOCUMENTO_REGEX = /^\d{5,15}$/;
 //telefono (7-15 digitos)
 const TELEFONO_REGEX = /^\d{7,15}$/;
 
-//contraseña, una letra minuscula, una matuscula, un numero y un caracter especial, minimo 8 carac
+//contraseña, una letra minuscula, una mayuscula, un numero y un caracter especial, minimo 8 carac
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 //tipos de documentos

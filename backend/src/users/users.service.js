@@ -45,7 +45,7 @@ const user = await User.create({
     autorizoTratamientoDatos: true
 });
 
-//devolvemos datos basicosdel ususario
+//devolvemos datos basicos del ususario
 return{
     id: user.id,
     nombreCompleto: user.nombreCompleto,
