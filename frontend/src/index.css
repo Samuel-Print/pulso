@@ -55,4 +55,7 @@
   --color-status-cerrado-tint: var(--status-cerrado-tint);
   --color-status-recuperacion: var(--status-recuperacion);
   --color-status-recuperacion-tint: var(--status-recuperacion-tint);
+
+  --font-sans: 'Instrument Sans Variable', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', sans-serif;
 }
