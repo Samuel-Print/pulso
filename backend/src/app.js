@@ -5,7 +5,6 @@ const app = express();
 
 app.use(cors({ origin: process.env.FRONTEND_URL }));
 app.use(express.json());
-app.use('/api/establecimientos', require('./establishments/establishmentRoutes'));
 
 // Importar el middleware para verificar el JWT
 const verifyToken = require('./shared/middlewares/verifyToken');
@@ -49,8 +48,11 @@ app.get('/api/protegida', verifyToken, (req, res) => {
   });
 });
 
-// HU-06: register an establishment (Admin and Seller)
-app.use('/api/establishments', require('./establishments/establishment.routes'));
+// HU-06 and ADM-18: establishment routes (register, list own, view own)
+const establishmentRoutes = require('./establishments/establishment.routes');
+app.use('/api/establishments', establishmentRoutes);
+// Previous path used by ADM-18 (/api/establecimientos/propios), kept so existing callers do not break
+app.use('/api/establecimientos', establishmentRoutes);
 
 // If the request body is not valid JSON, answer 400 with a clear message
 app.use((err, req, res, next) => {

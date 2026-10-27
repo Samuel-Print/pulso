@@ -1,8 +1,13 @@
 const express = require('express');
 const verifyToken = require('../shared/middlewares/verifyToken');
 const authorizeRoles = require('../shared/middlewares/authorizeRoles');
+const verifyRole = require('../shared/middlewares/verifyRole');
 const { ROLES } = require('../shared/utils/roles');
-const { createEstablishment } = require('./establishment.controller');
+const {
+  createEstablishment,
+  listarEstablecimientosPropios,
+  verEstablecimientoPropio
+} = require('./establishment.controller');
 
 const router = express.Router();
 
@@ -14,5 +19,17 @@ router.post(
   authorizeRoles(ROLES.ADMIN, ROLES.SELLER),
   createEstablishment
 );
+
+// ADM-18: list and view the establishments owned by the logged-in user.
+// NOTE: these two routes use verifyRole (claim "rol", lowercase, which is what
+// the login puts in the JWT) while the POST above uses authorizeRoles
+// (claim "role", uppercase). Pending team decision on a single role middleware.
+const rolesGestion = verifyRole('vendedor', 'administrador');
+
+// GET /api/establishments/propios
+router.get('/propios', verifyToken, rolesGestion, listarEstablecimientosPropios);
+
+// GET /api/establishments/propios/:id
+router.get('/propios/:id', verifyToken, rolesGestion, verEstablecimientoPropio);
 
 module.exports = router;
