@@ -9,9 +9,6 @@ app.use(express.json());
 // Importar el middleware para verificar el JWT
 const verifyToken = require('./shared/middlewares/verifyToken');
 
-// Importar datos de ejemplo
-const establishmentRoutes = require('./establishments/establishments.routes');
-
 // Ruta pública: esta parte no requiere autenticación
 app.get('/', (req, res) => {
   res.json({
@@ -51,7 +48,25 @@ app.get('/api/protegida', verifyToken, (req, res) => {
   });
 });
 
-// Ruta 
+// HU-06 and ADM-18: establishment routes (register, list own, view own)
+const establishmentRoutes = require('./establishments/establishment.routes');
 app.use('/api/establishments', establishmentRoutes);
+// Previous path used by ADM-18 (/api/establecimientos/propios), kept so existing callers do not break
+app.use('/api/establecimientos', establishmentRoutes);
+
+// If the request body is not valid JSON, answer 400 with a clear message
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      mensaje: 'El cuerpo de la solicitud no es un JSON válido. Revisa el formato e inténtalo de nuevo.'
+    });
+  }
+  next(err);
+});
+// Rutas de autenticación
+app.use('/api/auth', require('./auth/auth.routes'));
+
+//Rutas de usuarios
+app.use('/api/users', require('./users/users.routes'));
 
 module.exports = app;

@@ -1,12 +1,12 @@
 const { getMapEstablishments, getMapEstablishmentById } = require('./map.service');
 
-// Devuelve solo los establecimientos habilitados y con ubicación válida.
+// Return only the enabled establishments with a valid location.
 const getMap = async (req, res) => {
   try {
     const establecimientos = await getMapEstablishments();
 
     return res.status(200).json({
-      // mensaje informativo si no hay nada que mostrar
+      // informative message if there’s nothing to show
       mensaje: establecimientos.length > 0
         ? 'Establecimientos encontrados'
         : 'No hay establecimientos disponibles para mostrar en el mapa',
@@ -21,7 +21,7 @@ const getMap = async (req, res) => {
   }
 };
 
-// ubicación de un establecimiento seleccionado en el mapa.
+// location of a selected establishment on the map.
 const getMapDetail = async (req, res) => {
   try {
     const establecimiento = await getMapEstablishmentById(req.params.id);

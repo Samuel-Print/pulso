@@ -1,78 +1,38 @@
-const establishments = require('./map.mock'); // con Mongo: require del modelo
+const mongoose = require('mongoose');
+const Establishment = require('../establishment.model');
+const { tieneUbicacionValida, aFormatoMapa } = require('./map.utils');
 
-// Valida las coordenadas GeoJSON.
-const tieneUbicacionValida = (establecimiento) => {
-  const ubicacion = establecimiento.ubicacion;
+// Solo estos campos salen de la base de datos: propietarioId, correo y nit no se piden.
+const CAMPOS_MAPA =
+  'nombre descripcion categoriaId direccion barrioSector zona telefono horario ' +
+  'estadoAtencion estadoNegocio ubicacion redesSociales canalesVenta ' +
+  'ultimaActualizacionPulso fechaActualizacion';
 
-  if (
-    ubicacion?.type !== 'Point' ||
-    !Array.isArray(ubicacion.coordinates) ||
-    ubicacion.coordinates.length !== 2
-  ) {
-    return false;
-  }
-
-  const [lng, lat] = ubicacion.coordinates;
-
-  return (
-    typeof lat === 'number' &&
-    typeof lng === 'number' &&
-    Number.isFinite(lat) &&
-    Number.isFinite(lng) &&
-    lat >= -90 &&
-    lat <= 90 &&
-    lng >= -180 &&
-    lng <= 180 &&
-    !(lat === 0 && lng === 0)
-  );
-};
-
-// Prepara los datos para el mapa.
-const aFormatoMapa = (e) => {
-  const [lng, lat] = e.ubicacion.coordinates;
-
-  return {
-    id: e._id.toString(),
-    nombre: e.nombre,
-    descripcion: e.descripcion,
-    categoriaId: e.categoriaId,
-    direccion: e.direccion,
-    barrioSector: e.barrioSector,
-    zona: e.zona,
-    telefono: e.telefono,
-    lat,
-    lng,
-    actualizadaEn: e.ultimaActualizacionPulso,
-    canalesVenta: e.canalesVenta || [],
-    redesSociales: e.redesSociales || [],
-    horario: e.horario,
-    estadoAtencion: e.estadoAtencion,
-    estadoNegocio: e.estadoNegocio
-  };
-};
-
-// Obtiene los establecimientos activos con ubicación válida.
+// RF-CLI-13 / CLI-06: establecimientos para el mapa.
+// activo: true -> los deshabilitados no aparecen (criterio 9).
+// ubicacion.type -> solo los que tienen ubicación registrada (criterio 1).
+// El filtro final descarta coordenadas inválidas (criterio 6).
 const getMapEstablishments = async () => {
-  return establishments
-    .filter((e) => e.activo)
-    .filter(tieneUbicacionValida)
-    .map(aFormatoMapa);
+  const lista = await Establishment.find({ activo: true, 'ubicacion.type': 'Point' })
+    .select(CAMPOS_MAPA)
+    .populate('categoriaId', 'nombre')
+    .lean();
+
+  return lista.filter(tieneUbicacionValida).map(aFormatoMapa);
 };
 
-// Obtiene un establecimiento seleccionado.
+// RF-CLI-14 / CLI-06: un establecimiento seleccionado en el mapa (mismas reglas).
 const getMapEstablishmentById = async (id) => {
-  const encontrado = establishments.find(
-    (e) =>
-      e._id === id &&
-      e.activo &&
-      tieneUbicacionValida(e)
-  );
+  if (!mongoose.isValidObjectId(id)) return null; // evita un error 500 por un id mal formado
 
-  return encontrado ? aFormatoMapa(encontrado) : null;
+  const establecimiento = await Establishment.findOne({ _id: id, activo: true })
+    .select(CAMPOS_MAPA)
+    .populate('categoriaId', 'nombre')
+    .lean();
+
+  return establecimiento && tieneUbicacionValida(establecimiento)
+    ? aFormatoMapa(establecimiento)
+    : null;
 };
 
-module.exports = {
-  getMapEstablishments,
-  tieneUbicacionValida,
-  getMapEstablishmentById
-};
+module.exports = { getMapEstablishments, getMapEstablishmentById };
