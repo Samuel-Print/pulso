@@ -16,7 +16,7 @@ const router = express.Router();
 router.post(
   '/',
   verifyToken,
-  authorizeRoles(ROLES.ADMIN, ROLES.SELLER),
+  verifyRole('vendedor', 'administrador'),
   createEstablishment
 );
 
