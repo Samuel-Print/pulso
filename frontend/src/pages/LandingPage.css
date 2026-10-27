@@ -1,0 +1,116 @@
+
+/* Landing page animations. All animations are disabled when the user prefers reduced motion. */
+
+/* Rotates the decorative business status orbits. */
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Draws the original heartbeat pulse after the left line appears. */
+@keyframes beat {
+  0%, 25% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+
+  55%, 85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.25;
+  }
+}
+
+/* Rotates the outer orbits clockwise and counterclockwise. */
+.orbit-cw {
+  animation: orbit 120s linear infinite;
+}
+
+.orbit-ccw {
+  animation: orbit 90s linear infinite reverse;
+}
+
+/* Animates the original heartbeat pulse. */
+.beat-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: beat 4.5s ease-out infinite;
+}
+
+/* Draws the line from the left edge toward the pulse. */
+.heartbeat-line-left {
+  width: 38%;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: heartbeat-line-left-draw 4.5s ease-out infinite;
+}
+
+@keyframes heartbeat-line-left-draw {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+
+  25%, 85% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scaleX(1);
+    opacity: 0.25;
+  }
+}
+
+/* Reveals the line after the pulse has been drawn. */
+.heartbeat-line-right {
+  left: calc(38% + 296px);
+  right: 0;
+  width: auto;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: heartbeat-line-right-draw 4.5s ease-out infinite;
+}
+
+@keyframes heartbeat-line-right-draw {
+  0%, 55% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+
+  75%, 85% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scaleX(1);
+    opacity: 0.25;
+  }
+}
+
+/* Respects the user's reduced motion accessibility preference. */
+@media (prefers-reduced-motion: reduce) {
+  .orbit-cw,
+  .orbit-ccw,
+  .beat-path,
+  .heartbeat-line-left,
+  .heartbeat-line-right {
+    animation: none;
+  }
+
+  /* Keeps the heartbeat pulse and lines fully visible. */
+  .beat-path {
+    stroke-dashoffset: 0;
+  }
+
+  .heartbeat-line-left,
+  .heartbeat-line-right {
+    transform: scaleX(1);
+  }
+}
