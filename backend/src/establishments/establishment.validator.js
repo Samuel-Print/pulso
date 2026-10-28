@@ -211,4 +211,80 @@ const validateEstablishmentRegistration = (body) => {
   return { errors, data };
 };
 
-module.exports = { validateEstablishmentRegistration };
+
+// HU-17 / ADM-17 / VEN-18: validates channels linked to an existing establishment.
+// This is deliberately separate from registration validation so the user can edit
+// channels later without resending the establishment's other required fields.
+const validateSalesChannels = (body) => {
+  const errors = [];
+  const data = {};
+  const input = isPlainObject(body) ? body : {};
+  const allowedTypes = ['domicilios', 'whatsapp', 'instagram', 'web'];
+
+  const channels = input.canalesVenta;
+  if (!Array.isArray(channels) || channels.length === 0) {
+    errors.push({
+      campo: 'canalesVenta',
+      mensaje: 'Selecciona al menos un canal de venta para vincular al establecimiento.'
+    });
+    return { errors, data };
+  }
+
+  if (channels.length > allowedTypes.length) {
+    errors.push({
+      campo: 'canalesVenta',
+      mensaje: 'Solo puedes vincular una vez cada uno de los cuatro canales disponibles.'
+    });
+    return { errors, data };
+  }
+
+  const seen = new Set();
+  data.canalesVenta = [];
+
+  channels.forEach((item, index) => {
+    if (!isPlainObject(item)) {
+      errors.push({
+        campo: `canalesVenta[${index}]`,
+        mensaje: 'Cada canal debe incluir su tipo y la información de contacto correspondiente.'
+      });
+      return;
+    }
+
+    const tipo = typeof item.tipo === 'string' ? item.tipo.trim() : '';
+    if (!allowedTypes.includes(tipo)) {
+      errors.push({
+        campo: `canalesVenta[${index}].tipo`,
+        mensaje: `El tipo de canal no es válido. Elige entre: ${allowedTypes.join(', ')}.`
+      });
+      return;
+    }
+
+    if (seen.has(tipo)) {
+      errors.push({
+        campo: `canalesVenta[${index}].tipo`,
+        mensaje: `El canal "${tipo}" está repetido. Cada canal solo puede vincularse una vez.`
+      });
+      return;
+    }
+    seen.add(tipo);
+
+    const enlace = typeof item.enlace === 'string' ? item.enlace.trim() : '';
+    if (!enlace || enlace.length > 200 || !isHttpUrl(enlace)) {
+      errors.push({
+        campo: `canalesVenta[${index}].enlace`,
+        mensaje: `Debes ingresar un enlace válido para "${tipo}" que comience por https:// o http://.`
+      });
+      return;
+    }
+
+    data.canalesVenta.push({ tipo, enlace, activo: true });
+  });
+
+  // Never save a partial list if any item failed validation.
+  if (errors.length > 0) data.canalesVenta = undefined;
+
+  return { errors, data };
+};
+
+
+module.exports = { validateEstablishmentRegistration, validateSalesChannels};

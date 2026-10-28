@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Establishment = require('./establishment.model');
 const Category = require('./category.model');
-const { validateEstablishmentRegistration } = require('./establishment.validator');
+const { validateEstablishmentRegistration, validateSalesChannels } = require('./establishment.validator');
 const { geocodificar } = require('./geocoding.service');
 
 // The user id travels in the JWT. "id", "_id" or "sub" are accepted.
@@ -104,6 +104,73 @@ const createEstablishment = async (req, res) => {
   }
 };
 
+
+// HU-17 / ADM-17 / VEN-18: link or update sales channels for an existing establishment.
+// PUT /api/establishments/propios/:id/canales-venta
+// Only the owner of the establishment can change its channels.
+const vincularCanalesVenta = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ mensaje: 'El identificador del establecimiento no es válido.' });
+    }
+
+    const propietarioId = getUserId(req.user);
+    if (!propietarioId) {
+      return res.status(401).json({
+        mensaje: 'No se pudo identificar al usuario. Inicia sesión de nuevo.'
+      });
+    }
+
+    const { errors, data } = validateSalesChannels(req.body);
+    if (errors.length > 0) {
+      return res.status(400).json({
+        mensaje: 'No se pudieron vincular los canales. Revisa la información ingresada.',
+        errores: errors
+      });
+    }
+
+    // Sellers can modify only their own establishment; administrators can manage any establishment.
+    const filtroEstablecimiento = { _id: id };
+    if (String(req.user?.rol ?? '').trim().toLowerCase() !== 'administrador') {
+      filtroEstablecimiento.propietarioId = propietarioId;
+    }
+
+    const establecimiento = await Establishment.findOneAndUpdate(
+      filtroEstablecimiento,
+      { $set: { canalesVenta: data.canalesVenta } },
+      { returnDocument: 'after', runValidators: true }
+    );
+
+    if (!establecimiento) {
+      return res.status(404).json({
+        mensaje: 'Establecimiento no encontrado o no tienes permiso para modificarlo.'
+      });
+    }
+
+    return res.status(200).json({
+      mensaje: 'Los canales de venta se vincularon correctamente.',
+      establecimiento
+    });
+  } catch (error) {
+    if (error instanceof mongoose.Error.ValidationError) {
+      return res.status(400).json({
+        mensaje: 'No se pudieron vincular los canales. Revisa la información ingresada.',
+        errores: Object.values(error.errors).map((e) => ({
+          campo: e.path,
+          mensaje: e.message
+        }))
+      });
+    }
+
+    console.error('Error linking establishment sales channels:', error.message);
+    return res.status(500).json({
+      mensaje: 'Ocurrió un error al vincular los canales de venta. No se guardaron los cambios.'
+    });
+  }
+};
+
+
 // ADM-18 (Seller and Admin): list the establishments owned by the logged-in user.
 // GET /api/establishments/propios
 const listarEstablecimientosPropios = async (req, res) => {
@@ -151,5 +218,6 @@ const verEstablecimientoPropio = async (req, res) => {
 module.exports = {
   createEstablishment,
   listarEstablecimientosPropios,
-  verEstablecimientoPropio
+  verEstablecimientoPropio,
+  vincularCanalesVenta
 };
