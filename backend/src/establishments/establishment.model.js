@@ -29,6 +29,28 @@ const salesChannelSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// GeoJSON point used by the map (CLI-06). MongoDB stores it as [longitude, latitude],
+// the opposite order of Leaflet ([lat, lng]); the map service does the conversion.
+const locationSchema = new mongoose.Schema(
+  {
+    type: { type: String, enum: ['Point'], required: true },
+    coordinates: {
+      type: [Number],
+      required: true,
+      validate: {
+        validator: (c) =>
+          Array.isArray(c) &&
+          c.length === 2 &&
+          c[0] >= -180 && c[0] <= 180 &&
+          c[1] >= -90 && c[1] <= 90,
+        message: 'La ubicación debe ser [longitud, latitud] dentro de rango.'
+      }
+    }
+  },
+  { _id: false }
+);
+
+
 const establishmentSchema = new mongoose.Schema(
   {
     // HU-06, criterion 14: the establishment is linked to whoever registered it
@@ -49,6 +71,8 @@ const establishmentSchema = new mongoose.Schema(
     estadoNegocio: { type: String, required: true, enum: BUSINESS_STATUSES },
     // Date of the last update of the business status (the "pulso")
     ultimaActualizacionPulso: { type: Date },
+    // Optional: an establishment without location simply does not appear on the map (CLI-06)
+    ubicacion: { type: locationSchema },
     canalesVenta: { type: [salesChannelSchema], default: [] },
     // RNF-13: disabled establishments are kept, never deleted
     activo: { type: Boolean, required: true, default: true }

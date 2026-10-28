@@ -8,8 +8,13 @@ const {
   listarEstablecimientosPropios,
   verEstablecimientoPropio
 } = require('./establishment.controller');
+const mapRoutes = require('./map/map.routes');
 
 const router = express.Router();
+
+// CLI-06: map of establishments. Public on purpose: the citizen does not need to log in.
+// GET /api/establishments/map and GET /api/establishments/map/:id
+router.use('/map', mapRoutes);
 
 // HU-06: register an establishment (Admin and Seller).
 // First the JWT is verified (RS-01/RS-06), then the role (RS-04/RS-08).
