@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Establishment = require('./establishment.model');
 const Category = require('./category.model');
 const { validateEstablishmentRegistration } = require('./establishment.validator');
+const { geocodificar } = require('./geocoding.service');
 
 // The user id travels in the JWT. "id", "_id" or "sub" are accepted.
 const getUserId = (user) => {
@@ -57,6 +58,14 @@ const createEstablishment = async (req, res) => {
         mensaje: 'Ya tienes un establecimiento registrado con ese nombre. Usa otro nombre o edita el existente.',
         errores: [{ campo: 'nombre', mensaje: 'Ya tienes un establecimiento con este nombre.' }]
       });
+    }
+
+    // CLI-06: if the seller did not send a location, try to get it from the address.
+    // If the geocoder finds nothing (or is down) the establishment is still registered,
+    // it just will not appear on the map.
+    if (!data.ubicacion) {
+      const punto = await geocodificar(data);
+      if (punto) data.ubicacion = { type: 'Point', coordinates: [punto.lng, punto.lat] };
     }
 
     const establishment = await Establishment.create({
