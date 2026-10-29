@@ -23,6 +23,87 @@ const isHttpUrl = (value) => {
   }
 };
 
+// HU-17: link format for each sales channel (criteria 3 and 9).
+// It is used both when CREATING the establishment (HU-06) and when linking channels (HU-17),
+// that way both routes apply exactly the same rules.
+const parseChannelUrl = (value) => {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) && url.hostname.includes('.') ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+const isHost = (url, hosts) =>
+  hosts.some((h) => url.hostname === h || url.hostname === `www.${h}`);
+
+const CHANNEL_FORMATS = Object.freeze({
+  domicilios: {
+    hint: 'el enlace de tu tienda en la plataforma de domicilios, por ejemplo https://pedidos.mitienda.com',
+    check: () => true
+  },
+  whatsapp: {
+    hint: 'un enlace de WhatsApp con tu número y el indicativo, por ejemplo https://wa.me/573001234567',
+    check: (url) =>
+      (url.hostname === 'wa.me' && /^\/\d{8,15}\/?$/.test(url.pathname)) ||
+      (isHost(url, ['api.whatsapp.com']) && /^\d{8,15}$/.test(url.searchParams.get('phone') ?? ''))
+  },
+  instagram: {
+    hint: 'el enlace de tu perfil, por ejemplo https://instagram.com/mi_negocio',
+    check: (url) =>
+      isHost(url, ['instagram.com', 'instagr.am']) && /^\/[A-Za-z0-9._]{1,30}\/?$/.test(url.pathname)
+  },
+  rappi: {
+    hint: 'el enlace de tu tienda en Rappi, por ejemplo https://www.rappi.com.co/restaurantes/900012345-mi-tienda',
+   // Rappi's domain and a specific route (https://rappi.com.co/ is not enough)
+    check: (url) => isHost(url, ['rappi.com.co', 'rappi.com']) && url.pathname.replace(/\//g, '').length > 0
+  },
+  web: {
+    hint: 'la dirección de tu página, por ejemplo https://www.minegocio.com',
+    check: () => true
+  },
+  // In-person sales don't have a link
+  presencial: {
+    noLink: true,
+    hint: '',
+    check: () => true
+  }
+});
+
+// Validate the link of A channel.
+// Return {link} if it's okay, or {message} if it needs correcting.
+//  requireLink: true  -> the link is mandatory (link channels, HU-17)
+//  requireLink: false -> can be left empty, but if written it must have the format (create establishment)
+const validateChannelLink = (tipo, rawLink, { requireLink }) => {
+  const format = CHANNEL_FORMATS[tipo];
+
+  if (format.noLink) return { enlace: '' };
+
+  if (rawLink !== undefined && rawLink !== null && typeof rawLink !== 'string') {
+    return { mensaje: `El enlace del canal "${tipo}" debe ser un texto.` };
+  }
+
+  const enlace = typeof rawLink === 'string' ? rawLink.trim() : '';
+
+  if (!enlace) {
+    return requireLink
+      ? { mensaje: `Debes ingresar el enlace del canal "${tipo}": ${format.hint}.` }
+      : { enlace: '' };
+  }
+
+  if (enlace.length > 200) {
+    return { mensaje: `El enlace del canal "${tipo}" no puede superar los 200 caracteres.` };
+  }
+
+  const url = parseChannelUrl(enlace);
+  if (!url || !format.check(url)) {
+    return { mensaje: `El enlace del canal "${tipo}" no es válido. Escribe ${format.hint}.` };
+  }
+
+  return { enlace };
+};
+
 // Validates the HU-06 data (register an establishment) for both Admin and Seller (RS-05).
 // The field names are the ones of the "establecimientos" collection.
 // Returns:
@@ -189,16 +270,13 @@ const validateEstablishmentRegistration = (body) => {
         );
       }
 
-      let enlace = '';
-      if (raw.enlace !== undefined && raw.enlace !== null) {
-        enlace = typeof raw.enlace === 'string' ? raw.enlace.trim() : null;
-        if (enlace === null || (enlace && (enlace.length > 200 || !isHttpUrl(enlace)))) {
-          return addError(
-            'canalesVenta',
-            `El enlace del canal "${tipo}" no es válido. Debe empezar por https:// o dejarse vacío.`
-          );
-        }
+      // Mismas reglas de formato que al vincular canales (HU-17). Aquí el enlace puede
+      // quedar vacío, pero si se escribe debe cumplir el formato de su canal.
+      const result = validateChannelLink(tipo, raw.enlace, { requireLink: false });
+      if (result.mensaje) {
+        return addError(`canalesVenta[${i}].enlace`, result.mensaje);
       }
+      const enlace = result.enlace;
 
       // The same channel type is only stored once
       if (!seen.has(tipo)) {
@@ -215,11 +293,13 @@ const validateEstablishmentRegistration = (body) => {
 // HU-17 / ADM-17 / VEN-18: validates channels linked to an existing establishment.
 // This is deliberately separate from registration validation so the user can edit
 // channels later without resending the establishment's other required fields.
+// Usa las mismas reglas de formato por canal que el registro (salesChannels.formats.js),
+// pero aquí el enlace es obligatorio.
 const validateSalesChannels = (body) => {
   const errors = [];
   const data = {};
   const input = isPlainObject(body) ? body : {};
-  const allowedTypes = ['domicilios', 'whatsapp', 'instagram', 'web'];
+  const allowedTypes = SALES_CHANNEL_TYPES;
 
   const channels = input.canalesVenta;
   if (!Array.isArray(channels) || channels.length === 0) {
@@ -233,7 +313,7 @@ const validateSalesChannels = (body) => {
   if (channels.length > allowedTypes.length) {
     errors.push({
       campo: 'canalesVenta',
-      mensaje: 'Solo puedes vincular una vez cada uno de los cuatro canales disponibles.'
+      mensaje: `Solo puedes vincular una vez cada uno de los ${allowedTypes.length} canales disponibles.`
     });
     return { errors, data };
   }
@@ -268,16 +348,13 @@ const validateSalesChannels = (body) => {
     }
     seen.add(tipo);
 
-    const enlace = typeof item.enlace === 'string' ? item.enlace.trim() : '';
-    if (!enlace || enlace.length > 200 || !isHttpUrl(enlace)) {
-      errors.push({
-        campo: `canalesVenta[${index}].enlace`,
-        mensaje: `Debes ingresar un enlace válido para "${tipo}" que comience por https:// o http://.`
-      });
+    const result = validateChannelLink(tipo, item.enlace, { requireLink: true });
+    if (result.mensaje) {
+      errors.push({ campo: `canalesVenta[${index}].enlace`, mensaje: result.mensaje });
       return;
     }
 
-    data.canalesVenta.push({ tipo, enlace, activo: true });
+    data.canalesVenta.push({ tipo, enlace: result.enlace, activo: true });
   });
 
   // Never save a partial list if any item failed validation.
@@ -287,4 +364,4 @@ const validateSalesChannels = (body) => {
 };
 
 
-module.exports = { validateEstablishmentRegistration, validateSalesChannels};
+module.exports = { validateEstablishmentRegistration, validateSalesChannels };
