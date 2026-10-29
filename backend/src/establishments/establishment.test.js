@@ -94,7 +94,7 @@ test('validator: rejects links with dangerous schemes', () => {
   assert.deepEqual(validateEstablishmentRegistration(body).errors, []);
 
   body.canalesVenta = [{ tipo: 'web', enlace: 'javascript:alert(1)' }];
-  assert.deepEqual(fieldsOf(validateEstablishmentRegistration(body).errors), ['canalesVenta']);
+  assert.deepEqual(fieldsOf(validateEstablishmentRegistration(body).errors), ['canalesVenta[0].enlace']);
 });
 
 test('validator: blocks operator injection and drops disallowed fields', () => {

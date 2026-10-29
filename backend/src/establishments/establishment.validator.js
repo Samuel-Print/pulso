@@ -56,7 +56,7 @@ const CHANNEL_FORMATS = Object.freeze({
   },
   rappi: {
     hint: 'el enlace de tu tienda en Rappi, por ejemplo https://www.rappi.com.co/restaurantes/900012345-mi-tienda',
-   // Rappi's domain and a specific route (https://rappi.com.co/ is not enough)
+    // Rappi's domain and a specific route (https://rappi.com.co/ is not enough)
     check: (url) => isHost(url, ['rappi.com.co', 'rappi.com']) && url.pathname.replace(/\//g, '').length > 0
   },
   web: {
@@ -71,10 +71,10 @@ const CHANNEL_FORMATS = Object.freeze({
   }
 });
 
-// Validate the link of A channel.
-// Return {link} if it's okay, or {message} if it needs correcting.
+// Validates the link of ONE channel.
+// Returns { enlace } if it is valid, or { mensaje } (user-facing, in Spanish) if it needs correcting.
 //  requireLink: true  -> the link is mandatory (link channels, HU-17)
-//  requireLink: false -> can be left empty, but if written it must have the format (create establishment)
+//  requireLink: false -> can be left empty, but if written it must match the format (register an establishment, HU-06)
 const validateChannelLink = (tipo, rawLink, { requireLink }) => {
   const format = CHANNEL_FORMATS[tipo];
 
@@ -249,7 +249,7 @@ const validateEstablishmentRegistration = (body) => {
   requiredOption('estadoNegocio', 'El estado del negocio', BUSINESS_STATUSES);
 
   // Sales channels (at least one). Each item can be { tipo, enlace? } or just the type as text.
-  // The link is optional here: linking the platforms belongs to HU-16.
+  // The link is optional here: it can be completed later when linking channels (HU-17).
   const channels = input.canalesVenta;
   if (!Array.isArray(channels) || channels.length === 0) {
     addError('canalesVenta', 'Debes seleccionar al menos un canal de venta.');
@@ -293,8 +293,8 @@ const validateEstablishmentRegistration = (body) => {
 // HU-17 / ADM-17 / VEN-18: validates channels linked to an existing establishment.
 // This is deliberately separate from registration validation so the user can edit
 // channels later without resending the establishment's other required fields.
-// Usa las mismas reglas de formato por canal que el registro (salesChannels.formats.js),
-// pero aquí el enlace es obligatorio.
+// It uses the same per-channel format rules as the registration (CHANNEL_FORMATS above),
+// but here the link is mandatory (except for in-person sales, which have no link).
 const validateSalesChannels = (body) => {
   const errors = [];
   const data = {};
