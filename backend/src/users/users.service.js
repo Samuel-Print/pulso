@@ -4,6 +4,8 @@ const bcrypt = require('bcrypt');
 // Modelo de usuarios de MongoDB
 const User = require('./user.model');
 
+const {VERSION} = require('../legal/legal.content.js'); //version de los textos legales que se guardara en el usuario
+
 // Rondas de cifrado: más rondas = más seguro pero más lento. 10 es un buen equilibrio
 const SALT_ROUNDS = 10;
 
@@ -43,7 +45,9 @@ const register = async (datos, rol) => {
         contrasenaHash,
         rol,
         aceptoTerminos: true,
-        autorizoTratamientoDatos: true
+        autorizoTratamientoDatos: true,
+        fechaConsentimiento: new Date(),
+        versionLegal: VERSION
     });
 
 //devolvemos datos basicos del ususario
@@ -51,8 +55,13 @@ return{
     id: user.id,
     nombreCompleto: user.nombreCompleto,
     correo: user.correo,
-    rol: user.rol
-};
+    rol: user.rol,
+    //criterio 9 consentimientos registrados
+    consentimientos: {
+        aceptoTerminos: user.aceptoTerminos,
+        autorizoTratamientoDatos: user.autorizoTratamientoDatos
+    }
+    };
 };
 
 // Se exporta para usarlo en users.controller.js

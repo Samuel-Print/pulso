@@ -9,7 +9,7 @@ const crearControlador = (rol) => async (req, res) => {
 
         // Cuenta creada: 201
         return res.status(201).json({
-            mensaje: 'Cuenta creada correctamente',
+            mensaje: 'Cuenta creada correctamente. Terminos y tratamiento de datos aceptados.',
             usuario
         });
     } catch (error) {
