@@ -1,28 +1,28 @@
-// Patrón de un correo válido: texto + @ + texto + punto + texto, sin espacios
+// Valid email pattern: text + @ + text + dot + text, no spaces
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Middleware: revisa los datos del login antes de llegar al controlador
-// next = función que deja pasar la petición al siguiente paso
+// Middleware: checks the login data before it reaches the controller
+// next = function that lets the request continue to the next step
 const validateLogin = (req, res, next) => {
-  // En Express 5, req.body es undefined si no llega un cuerpo JSON.
-  // El "?? {}" evita que el programa se caiga en ese caso
+  // In Express 5, req.body is undefined when no JSON body arrives.
+  // The "?? {}" prevents the program from crashing in that case
   const { correo, contrasena } = req.body ?? {};
-  // Aquí se acumulan los errores encontrados, uno por campo
+  // Errors found are collected here, one per field
   const errores = {};
 
-  // Correo: debe ser texto, no estar vacío y tener formato de correo
+  // Email: must be a string, not empty and have an email format
   if (typeof correo !== 'string' || correo.trim() === '') {
     errores.correo = 'El correo electrónico es obligatorio';
   } else if (!EMAIL_REGEX.test(correo.trim())) {
     errores.correo = 'El correo electrónico no tiene un formato válido';
   }
 
-  // Contraseña: debe ser texto y no estar vacía
+  // Password: must be a string and not empty
   if (typeof contrasena !== 'string' || contrasena === '') {
     errores.contrasena = 'La contraseña es obligatoria';
   }
 
-  // Si hay al menos un error, responde 400 y corta aquí (no llega al controlador)
+  // If there is at least one error, answer 400 and stop here (it does not reach the controller)
   if (Object.keys(errores).length > 0) {
     return res.status(400).json({
       mensaje: 'Revisa los datos ingresados',
@@ -30,12 +30,12 @@ const validateLogin = (req, res, next) => {
     });
   }
 
-  // Quita espacios y pasa a minúscula, para buscarlo bien en la base de datos
+  // Remove spaces and convert to lowercase, to search it correctly in the database
   req.body.correo = correo.trim().toLowerCase();
 
-  // Todo bien: deja pasar la petición al controlador
+  // Everything is fine: let the request continue to the controller
   next();
 };
 
-// Se exporta para usarlo en auth.routes.js
+// Exported to be used in auth.routes.js
 module.exports = { validateLogin };
