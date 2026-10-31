@@ -1,12 +1,16 @@
 const express = require('express');
 
 const { validateRegister } = require('./users.validation');
-const { registerSeller } = require('./users.controller');
+const { registerSeller, getMyAccount } = require('./users.controller');
+const verifyToken = require('../shared/middlewares/verifyToken');
+const verifyRole = require('../shared/middlewares/verifyRole');
 
 const router = express.Router();
 
-// POST /api/users/register
-// Todo registro por la API crea un vendedor
+// GET /api/users/me: authenticated account details
+
 router.post('/register', validateRegister, registerSeller);
+
+router.get('/me', verifyToken, verifyRole('vendedor', 'administrador'), getMyAccount);
 
 module.exports = router;
