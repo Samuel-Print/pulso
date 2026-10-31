@@ -1,7 +1,7 @@
-//version del documento legal 1.0, si se cambia el texto, se sube una nueva version y asi se sabe que version acepta cada usuario
+// Legal document version 1.0. If the text changes, a new version is released to track which version each user accepts.
 const VERSION = '1.0';
 
-//textos de ejemplo que en equipo reemplazaremos
+// Example texts that the team will replace
 const TERMINOS = {
     titulo: 'Terminos y condiciones de PULSO',
     contenido: [
