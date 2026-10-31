@@ -1,6 +1,6 @@
 const {VERSION, TERMINOS, POLITICA_DATOS} = require('./legal.content');
 
-//con esto devolvemos los textos legales, esto viene antes de registrarse.
+// This returns the legal texts before the user registers.
 const getLegal = (req, res) => {
     return res.status(200).json({
         version: VERSION,
