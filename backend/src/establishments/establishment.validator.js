@@ -211,4 +211,73 @@ const validateEstablishmentRegistration = (body) => {
   return { errors, data };
 };
 
-module.exports = { validateEstablishmentRegistration };
+// Fields a seller or admin may change after registering (ADM-14, VEN-15).
+// The NIT, the owner and the active flag are not editable here.
+const EDITABLE_FIELDS = [
+  'nombre',
+  'descripcion',
+  'categoriaId',
+  'direccion',
+  'barrioSector',
+  'zona',
+  'telefono',
+  'correo',
+  'horario',
+  'redesSociales',
+  'estadoAtencion',
+  'estadoNegocio',
+  'canalesVenta'
+];
+
+// Validates a partial update. Only the editable fields present in the body are changed.
+// To reuse every registration rule, the body is laid over the stored values and the merged object
+// is validated as a whole; errors on fields that were not sent are ignored, so old records that do
+// not meet today's rules can still be edited one field at a time.
+// `current` is the stored establishment as a plain object.
+// Returns { errors, data, sent }: data holds only the sent fields, clean; sent lists their names.
+const validateEstablishmentUpdate = (body, current) => {
+  const input = isPlainObject(body) ? body : {};
+  const sent = EDITABLE_FIELDS.filter((field) => input[field] !== undefined);
+
+  if (sent.length === 0) {
+    return {
+      errors: [{ campo: 'general', mensaje: 'Envía al menos un campo para actualizar.' }],
+      data: {},
+      sent
+    };
+  }
+
+  const stored = {
+    nombre: current.nombre,
+    descripcion: current.descripcion,
+    categoriaId: String(current.categoriaId?._id ?? current.categoriaId),
+    direccion: current.direccion,
+    barrioSector: current.barrioSector,
+    zona: current.zona,
+    telefono: current.telefono,
+    correo: current.correo,
+    horario: current.horario,
+    redesSociales: current.redesSociales ?? [],
+    estadoAtencion: current.estadoAtencion,
+    estadoNegocio: current.estadoNegocio,
+    canalesVenta: (current.canalesVenta ?? []).map(({ tipo, enlace }) => ({ tipo, enlace }))
+  };
+
+  const merged = { ...stored };
+  sent.forEach((field) => {
+    // null is treated as an empty value so the field fails its own "required" rule
+    merged[field] = input[field] === null ? '' : input[field];
+  });
+
+  const { errors, data } = validateEstablishmentRegistration(merged);
+  const sentErrors = errors.filter((error) => sent.includes(error.campo));
+
+  const changes = {};
+  sent.forEach((field) => {
+    if (data[field] !== undefined) changes[field] = data[field];
+  });
+
+  return { errors: sentErrors, data: changes, sent };
+};
+
+module.exports = { validateEstablishmentRegistration, validateEstablishmentUpdate };
