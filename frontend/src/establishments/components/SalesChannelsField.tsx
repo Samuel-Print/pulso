@@ -1,61 +1,64 @@
+import { cn } from '../../shared/utils/cn';
+import { CheckIcon } from '../../shared/components/icons';
 import { SALES_CHANNEL_OPTIONS } from '../constants';
 import type { SalesChannelType } from '../types';
-import { cn } from '../../shared/utils/cn';
 
 interface SalesChannelsFieldProps {
+  id: string;
   selected: SalesChannelType[];
-  onChange: (selected: SalesChannelType[]) => void;
+  onChange: (channels: SalesChannelType[]) => void;
   error?: string;
 }
 
-// Group of checkboxes drawn as chips. The checked state is read by CSS (has-checked),
-// so the native input keeps handling keyboard focus and screen readers.
-export function SalesChannelsField({ selected, onChange, error }: SalesChannelsFieldProps) {
+// Pill-shaped toggles. Each pill wraps a hidden checkbox; a selected pill is filled and shows a check mark.
+export function SalesChannelsField({ id, selected, onChange, error }: SalesChannelsFieldProps) {
+  const messageId = `${id}-message`;
+
   const toggle = (channel: SalesChannelType) => {
-    onChange(
-      selected.includes(channel)
-        ? selected.filter((item) => item !== channel)
-        : [...selected, channel]
-    );
+    onChange(selected.includes(channel) ? selected.filter((item) => item !== channel) : [...selected, channel]);
   };
 
   return (
     <fieldset
-      id="est-canalesVenta"
+      id={id}
       tabIndex={-1}
-      aria-describedby={error ? 'est-canalesVenta-error' : undefined}
-      className="flex flex-col gap-2 outline-none"
+      aria-describedby={error ? messageId : undefined}
+      className="flex min-w-0 flex-col gap-2 outline-none"
     >
-      <legend className="mb-1.5 text-sm font-semibold text-body">Canales de venta</legend>
+      <legend className="sr-only">Canales de venta</legend>
 
       <div className="flex flex-wrap gap-2">
-        {SALES_CHANNEL_OPTIONS.map((option) => (
-          <label
-            key={option.value}
-            className={cn(
-              'inline-flex h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-medium transition-colors',
-              'border-line-border bg-surface-white text-body hover:bg-surface-chip',
-              'has-checked:border-brand-ink has-checked:bg-brand-ink has-checked:text-on-dark',
-              'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-accent'
-            )}
-          >
-            <input
-              type="checkbox"
-              className="sr-only"
-              checked={selected.includes(option.value)}
-              onChange={() => toggle(option.value)}
-            />
-            {option.label}
-          </label>
-        ))}
+        {SALES_CHANNEL_OPTIONS.map((option) => {
+          const checked = selected.includes(option.value);
+
+          return (
+            <label
+              key={option.value}
+              className={cn(
+                'inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors',
+                'has-checked:border-brand-ink has-checked:bg-brand-ink has-checked:text-on-dark',
+                'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-accent',
+                checked ? '' : cn('bg-surface-white text-body', error ? 'border-brand-borgona' : 'border-line-border')
+              )}
+            >
+              <input
+                type="checkbox"
+                value={option.value}
+                checked={checked}
+                onChange={() => toggle(option.value)}
+                className="sr-only"
+              />
+              {checked && <CheckIcon className="size-3.5" />}
+              {option.label}
+            </label>
+          );
+        })}
       </div>
 
-      {error ? (
-        <p id="est-canalesVenta-error" role="alert" className="text-sm text-brand-borgona">
+      {error && (
+        <p id={messageId} role="alert" className="text-sm text-brand-borgona">
           {error}
         </p>
-      ) : (
-        <p className="text-sm text-mute">Selecciona al menos uno. Los enlaces de cada plataforma se vinculan después.</p>
       )}
     </fieldset>
   );

@@ -25,10 +25,9 @@ export interface SocialNetworkInput {
   enlace: string;
 }
 
-// Text-like fields that are edited through a single input, select or textarea
+// Fields edited through a single text input, select, textarea or segmented control
 export type TextFieldName =
   | 'nombre'
-  | 'nit'
   | 'descripcion'
   | 'categoriaId'
   | 'direccion'
@@ -38,14 +37,15 @@ export type TextFieldName =
   | 'correo'
   | 'horario'
   | 'estadoAtencion'
-  | 'estadoNegocio';
+  | 'estadoNegocio'
+  | 'instagram'
+  | 'otraRed';
 
 export interface EstablishmentFormValues extends Record<TextFieldName, string> {
-  redesSociales: SocialNetworkInput[];
   canalesVenta: SalesChannelType[];
 }
 
-// Error messages keyed by field name. Social network rows use "redesSociales.<index>".
+// Error messages keyed by field name
 export type FormErrors = Record<string, string>;
 
 export interface Category {
@@ -56,7 +56,6 @@ export interface Category {
 // Body accepted by POST /api/establishments
 export interface CreateEstablishmentPayload {
   nombre: string;
-  nit?: string;
   descripcion: string;
   categoriaId: string;
   direccion: string;

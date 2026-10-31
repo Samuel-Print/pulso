@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { SelectHTMLAttributes } from 'react';
 import { cn } from '../utils/cn';
+import { ChevronDownIcon } from './icons';
 
 interface SelectOption {
   value: string;
@@ -17,7 +18,7 @@ interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'siz
   hint?: string;
 }
 
-// Native select with a label. The className is applied to the wrapper, not to the <select>.
+// Native select with a label and a custom arrow. The className is applied to the wrapper, not to the <select>.
 export function Select({
   label,
   options,
@@ -39,24 +40,29 @@ export function Select({
         {label}
       </label>
 
-      <select
-        id={selectId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={message ? messageId : undefined}
-        className={cn(
-          'h-12 w-full rounded-xl border bg-surface-white px-3 text-base text-brand-ink',
-          'outline-none transition-colors',
-          error ? 'border-brand-borgona' : 'border-line-border focus:border-brand-ink'
-        )}
-        {...rest}
-      >
-        <option value="">{placeholder}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select
+          id={selectId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={message ? messageId : undefined}
+          className={cn(
+            'h-12 w-full appearance-none rounded-xl border bg-surface-white pl-4 pr-10 text-base text-brand-ink',
+            'outline-none transition-colors disabled:cursor-not-allowed disabled:text-mute',
+            error ? 'border-brand-borgona' : 'border-line-border focus:border-brand-ink'
+          )}
+          {...rest}
+        >
+          <option value="">{placeholder}</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+
+        {/* The arrow ignores the pointer so clicks reach the select underneath */}
+        <ChevronDownIcon className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-brand-ink" />
+      </div>
 
       {message && (
         <p

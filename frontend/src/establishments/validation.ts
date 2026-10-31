@@ -1,11 +1,23 @@
-import { ATTENTION_STATUS_OPTIONS, BUSINESS_STATUS_OPTIONS, LIMITS, ZONE_OPTIONS } from './constants';
-import type { CreateEstablishmentPayload, EstablishmentFormValues, FormErrors } from './types';
+import {
+  ATTENTION_STATUS_OPTIONS,
+  BUSINESS_STATUS_OPTIONS,
+  LIMITS,
+  OTHER_NETWORK_NAME,
+  ZONE_OPTIONS
+} from './constants';
+import type {
+  CreateEstablishmentPayload,
+  EstablishmentFormValues,
+  FormErrors,
+  SocialNetworkInput
+} from './types';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const NIT_REGEX = /^(\d{9}-\d|\d{9,10})$/;
 const PHONE_REGEX = /^\+?[\d\s-]+$/;
 const SOCIAL_HANDLE_REGEX = /^@[\w.]{2,50}$/;
 const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
+
+const SOCIAL_LINK_MESSAGE = 'Escribe un usuario como @mi_negocio o un enlace que empiece por https://.';
 
 // Only http(s) links are accepted as web addresses
 const isHttpUrl = (value: string): boolean => {
@@ -16,17 +28,11 @@ const isHttpUrl = (value: string): boolean => {
   }
 };
 
-// A social network row is valid when it has a short name and either a @handle or an http(s) link
-const isValidSocialNetwork = (red: string, enlace: string): boolean =>
-  red.length > 0 &&
-  red.length <= LIMITS.redName &&
-  enlace.length >= 3 &&
-  enlace.length <= LIMITS.redLink &&
-  (SOCIAL_HANDLE_REGEX.test(enlace) || isHttpUrl(enlace));
-
-// Social network rows with both inputs empty are treated as not filled in and are not sent
-export const hasContent = (row: { red: string; enlace: string }): boolean =>
-  row.red.trim() !== '' || row.enlace.trim() !== '';
+// A social link is valid as a @handle or as an http(s) address of a reasonable length
+const isValidSocialLink = (value: string): boolean =>
+  value.length >= 3 &&
+  value.length <= LIMITS.redLink &&
+  (SOCIAL_HANDLE_REGEX.test(value) || isHttpUrl(value));
 
 // Applies the same rules as the API, returning one message per invalid field.
 // An empty result means the form can be submitted.
@@ -51,17 +57,12 @@ export function validateEstablishmentForm(values: EstablishmentFormValues): Form
   checkText('barrioSector', 'El barrio o sector');
   checkText('horario', 'El horario de atención');
 
-  const nit = values.nit.trim();
-  if (nit && !NIT_REGEX.test(nit)) {
-    errors.nit = 'El NIT no es válido. Escríbelo solo con números, por ejemplo 900123456 o 900123456-7.';
-  }
-
   if (!values.categoriaId) errors.categoriaId = 'Debes seleccionar una categoría.';
   else if (!OBJECT_ID_REGEX.test(values.categoriaId)) {
     errors.categoriaId = 'La categoría seleccionada no es válida. Elige una de la lista.';
   }
 
-  if (!values.zona) errors.zona = 'La zona es obligatoria.';
+  if (!values.zona) errors.zona = 'Selecciona la zona.';
   else if (!ZONE_OPTIONS.some((option) => option.value === values.zona)) {
     errors.zona = 'La zona no es válida.';
   }
@@ -79,12 +80,12 @@ export function validateEstablishmentForm(values: EstablishmentFormValues): Form
     errors.correo = 'El correo electrónico no es válido. Revisa que tenga el formato nombre@dominio.com.';
   }
 
-  if (!values.estadoAtencion) errors.estadoAtencion = 'El estado de atención es obligatorio.';
+  if (!values.estadoAtencion) errors.estadoAtencion = 'Selecciona si hoy estás abierto o cerrado.';
   else if (!ATTENTION_STATUS_OPTIONS.some((option) => option.value === values.estadoAtencion)) {
     errors.estadoAtencion = 'El estado de atención no es válido.';
   }
 
-  if (!values.estadoNegocio) errors.estadoNegocio = 'El estado del negocio es obligatorio.';
+  if (!values.estadoNegocio) errors.estadoNegocio = 'Selecciona el estado de tu negocio.';
   else if (!BUSINESS_STATUS_OPTIONS.some((option) => option.value === values.estadoNegocio)) {
     errors.estadoNegocio = 'El estado del negocio no es válido.';
   }
@@ -93,26 +94,27 @@ export function validateEstablishmentForm(values: EstablishmentFormValues): Form
     errors.canalesVenta = 'Debes seleccionar al menos un canal de venta.';
   }
 
-  values.redesSociales.forEach((row, index) => {
-    if (!hasContent(row)) return;
+  // Both social links are optional; they are only checked when something was typed
+  const instagram = values.instagram.trim();
+  if (instagram && !isValidSocialLink(instagram)) errors.instagram = SOCIAL_LINK_MESSAGE;
 
-    if (!isValidSocialNetwork(row.red.trim(), row.enlace.trim())) {
-      errors[`redesSociales.${index}`] =
-        'Indica el nombre de la red (máx. 30 caracteres) y un enlace que empiece por https:// o un usuario como @mi_negocio.';
-    }
-  });
+  const otraRed = values.otraRed.trim();
+  if (otraRed && !isValidSocialLink(otraRed)) errors.otraRed = SOCIAL_LINK_MESSAGE;
 
   return errors;
 }
 
-// Builds the request body: trimmed text, the optional NIT only when present,
-// and without the social network rows left empty.
+// Builds the request body: trimmed text and the social links that were filled in, as { red, enlace } items.
 export function buildPayload(values: EstablishmentFormValues): CreateEstablishmentPayload {
-  const nit = values.nit.trim();
+  const redesSociales: SocialNetworkInput[] = [];
+  const instagram = values.instagram.trim();
+  const otraRed = values.otraRed.trim();
+
+  if (instagram) redesSociales.push({ red: 'Instagram', enlace: instagram });
+  if (otraRed) redesSociales.push({ red: OTHER_NETWORK_NAME, enlace: otraRed });
 
   return {
     nombre: values.nombre.trim(),
-    ...(nit ? { nit } : {}),
     descripcion: values.descripcion.trim(),
     categoriaId: values.categoriaId,
     direccion: values.direccion.trim(),
@@ -121,9 +123,7 @@ export function buildPayload(values: EstablishmentFormValues): CreateEstablishme
     telefono: values.telefono.trim(),
     correo: values.correo.trim().toLowerCase(),
     horario: values.horario.trim(),
-    redesSociales: values.redesSociales
-      .filter(hasContent)
-      .map((row) => ({ red: row.red.trim(), enlace: row.enlace.trim() })),
+    redesSociales,
     estadoAtencion: values.estadoAtencion,
     estadoNegocio: values.estadoNegocio,
     canalesVenta: values.canalesVenta
