@@ -1,18 +1,40 @@
 const express = require('express');
 const verifyToken = require('../shared/middlewares/verifyToken');
 const authorizeRoles = require('../shared/middlewares/authorizeRoles');
+const verifyRole = require('../shared/middlewares/verifyRole');
 const { ROLES } = require('../shared/utils/roles');
-const { createEstablishment } = require('./establishment.controller');
+const {
+  createEstablishment,
+  listarEstablecimientosPropios,
+  verEstablecimientoPropio
+} = require('./establishment.controller');
+const mapRoutes = require('./map/map.routes');
 
 const router = express.Router();
+
+// CLI-06: map of establishments. Public on purpose: the citizen does not need to log in.
+// GET /api/establishments/map and GET /api/establishments/map/:id
+router.use('/map', mapRoutes);
 
 // HU-06: register an establishment (Admin and Seller).
 // First the JWT is verified (RS-01/RS-06), then the role (RS-04/RS-08).
 router.post(
   '/',
   verifyToken,
-  authorizeRoles(ROLES.ADMIN, ROLES.SELLER),
+  verifyRole('vendedor', 'administrador'),
   createEstablishment
 );
+
+// ADM-18: list and view the establishments owned by the logged-in user.
+// NOTE: these two routes use verifyRole (claim "rol", lowercase, which is what
+// the login puts in the JWT) while the POST above uses authorizeRoles
+// (claim "role", uppercase). Pending team decision on a single role middleware.
+const rolesGestion = verifyRole('vendedor', 'administrador');
+
+// GET /api/establishments/propios
+router.get('/propios', verifyToken, rolesGestion, listarEstablecimientosPropios);
+
+// GET /api/establishments/propios/:id
+router.get('/propios/:id', verifyToken, rolesGestion, verEstablecimientoPropio);
 
 module.exports = router;

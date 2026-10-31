@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Establishment = require('./establishment.model');
 const Category = require('./category.model');
 const { validateEstablishmentRegistration } = require('./establishment.validator');
+const { geocodificar } = require('./geocoding.service');
 
 // The user id travels in the JWT. "id", "_id" or "sub" are accepted.
 const getUserId = (user) => {
@@ -59,6 +60,14 @@ const createEstablishment = async (req, res) => {
       });
     }
 
+    // CLI-06: if the seller did not send a location, try to get it from the address.
+    // If the geocoder finds nothing (or is down) the establishment is still registered,
+    // it just will not appear on the map.
+    if (!data.ubicacion) {
+      const punto = await geocodificar(data);
+      if (punto) data.ubicacion = { type: 'Point', coordinates: [punto.lng, punto.lat] };
+    }
+
     const establishment = await Establishment.create({
       ...data,
       propietarioId,
@@ -95,4 +104,52 @@ const createEstablishment = async (req, res) => {
   }
 };
 
-module.exports = { createEstablishment };
+// ADM-18 (Seller and Admin): list the establishments owned by the logged-in user.
+// GET /api/establishments/propios
+const listarEstablecimientosPropios = async (req, res) => {
+  const establecimientos = await Establishment.find({ propietarioId: req.user.id })
+    .select('nombre categoriaId zona estadoAtencion estadoNegocio activo')
+    .populate('categoriaId', 'nombre')
+    .sort({ nombre: 1 })
+    .lean();
+
+  if (establecimientos.length === 0) {
+    return res.status(200).json({
+      mensaje: 'Aún no tienes establecimientos registrados',
+      establecimientos: []
+    });
+  }
+
+  res.status(200).json({ establecimientos });
+};
+
+// View one establishment owned by the logged-in user (Seller and Admin).
+// GET /api/establishments/propios/:id
+const verEstablecimientoPropio = async (req, res) => {
+  const { id } = req.params;
+
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ mensaje: 'El identificador no es válido' });
+  }
+
+  // Filters by _id and propietarioId: someone else's establishment answers
+  // exactly like one that does not exist
+  const establecimiento = await Establishment.findOne({
+    _id: id,
+    propietarioId: req.user.id
+  })
+    .populate('categoriaId', 'nombre')
+    .lean();
+
+  if (!establecimiento) {
+    return res.status(404).json({ mensaje: 'Establecimiento no encontrado' });
+  }
+
+  res.status(200).json({ establecimiento });
+};
+
+module.exports = {
+  createEstablishment,
+  listarEstablecimientosPropios,
+  verEstablecimientoPropio
+};
