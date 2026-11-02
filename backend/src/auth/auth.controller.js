@@ -1,26 +1,26 @@
-// Importa el servicio, que es quien hace el trabajo del login
+// Import the service, which does the actual login work
 const authService = require('./auth.service');
 
-// Se ejecuta cuando llega un POST a /api/auth/login (ya validado por validateLogin)
-// req = la petición (trae correo y contraseña), res = la respuesta que enviamos
+// Runs when a POST arrives at /api/auth/login (already validated by validateLogin)
+// req = the request (carries email and password), res = the response we send
 const login = async (req, res) => {
   try {
-    // Llama al servicio y espera el resultado (token y datos del usuario)
+    // Call the service and wait for the result (token and user data)
     const result = await authService.login(req.body);
 
-    // Login exitoso: responde 200 con el token y los datos del usuario
+    // Successful login: answer 200 with the token and the user data
     return res.status(200).json(result);
   } catch (error) {
-    // Error previsto: trae un código (401 credenciales incorrectas, 403 cuenta deshabilitada)
+    // Expected error: it carries a code (401 wrong credentials, 403 disabled account)
     if (error.status) {
       return res.status(error.status).json({ mensaje: error.message });
     }
 
-    // Error inesperado: el detalle se ve solo en la consola, no se muestra al usuario
+    // Unexpected error: the detail is only shown in the console, not to the user
     console.error('Error en el login:', error);
     return res.status(500).json({ mensaje: 'Error interno del servidor' });
   }
 };
 
-// Se exporta para usarla en auth.routes.js
+// Exported to be used in auth.routes.js
 module.exports = { login };

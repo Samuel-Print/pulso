@@ -1,7 +1,7 @@
 // Email
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Document (5-15 digits)
+// Document number (5-15 digits)
 const DOCUMENTO_REGEX = /^\d{5,15}$/;
 
 // Phone number (7-15 digits)
@@ -16,10 +16,13 @@ const PASSWORD_MAX_BYTES = 72; // CHANGE
 // Allowed document types
 const TIPOS_DOCUMENTOS = ['CC', 'CE', 'TI', 'PASAPORTE', 'NIT'];
 
+// Maximum length of the full name
+const NOMBRE_MAX_LENGTH = 100;
+
 // Returns true if the value is not a string or is empty
 const esTextoVacio = (valor) => typeof valor !== 'string' || valor.trim() === '';
 
-// Middleware: validates registration data; if there are errors, responds with 400
+// Middleware: validates the registration data; if there are errors it answers 400
 const validateRegister = (req, res, next) => {
     const {
         nombreCompleto,
@@ -99,5 +102,80 @@ const validateRegister = (req, res, next) => {
     next();
 };
 
-// Exported for use in users.routes.js
-module.exports = { validateRegister };
+// Fields that each role can edit (ADM-05 and VEN-05)
+const CAMPOS_EDITABLES = {
+    administrador: ['nombreCompleto', 'telefono'],
+    vendedor: ['nombreCompleto', 'correo', 'telefono']
+};
+
+// Middleware: validates the data when editing the user's own account (ADM-05 and VEN-05).
+// It must be used AFTER verifyToken, because it reads req.user.rol
+const validateUpdateAccount = (req, res, next) => {
+    const datos = req.body ?? {};
+    const permitidos = CAMPOS_EDITABLES[req.user?.rol] ?? [];
+    const enviados = Object.keys(datos);
+
+    // Nothing was sent to update
+    if (enviados.length === 0) {
+        return res.status(400).json({
+            mensaje: 'No se enviaron datos para actualizar'
+        });
+    }
+
+    // The user tried to edit a field their role cannot change (document, password, role...)
+    const noPermitidos = enviados.filter((campo) => !permitidos.includes(campo));
+    if (noPermitidos.length > 0) {
+        return res.status(400).json({
+            mensaje: `Estos campos no se pueden editar: ${noPermitidos.join(', ')}`,
+            camposEditables: permitidos
+        });
+    }
+
+    // Errors are collected here, one per field
+    const errores = {};
+
+    // Only the fields that were sent are validated
+    if (datos.nombreCompleto !== undefined) {
+        if (esTextoVacio(datos.nombreCompleto)) {
+            errores.nombreCompleto = 'El nombre completo es obligatorio';
+        } else if (datos.nombreCompleto.trim().length > NOMBRE_MAX_LENGTH) {
+            errores.nombreCompleto = 'El nombre completo es demasiado largo (máximo 100 caracteres)';
+        }
+    }
+
+    if (datos.correo !== undefined) {
+        if (esTextoVacio(datos.correo)) {
+            errores.correo = 'El correo es obligatorio';
+        } else if (!EMAIL_REGEX.test(datos.correo.trim())) {
+            errores.correo = 'El correo no es válido';
+        }
+    }
+
+    if (datos.telefono !== undefined) {
+        if (esTextoVacio(datos.telefono)) {
+            errores.telefono = 'El teléfono es obligatorio';
+        } else if (!TELEFONO_REGEX.test(datos.telefono.trim())) {
+            errores.telefono = 'El teléfono no es válido';
+        }
+    }
+
+    // If there are errors, answer 400 and stop here
+    if (Object.keys(errores).length > 0) {
+        return res.status(400).json({
+            mensaje: 'Revisa los datos',
+            errores
+        });
+    }
+
+    // Everything is fine: keep only the fields that were sent, already cleaned
+    const limpios = {};
+    if (datos.nombreCompleto !== undefined) limpios.nombreCompleto = datos.nombreCompleto.trim();
+    if (datos.correo !== undefined) limpios.correo = datos.correo.trim().toLowerCase();
+    if (datos.telefono !== undefined) limpios.telefono = datos.telefono.trim();
+    req.body = limpios;
+
+    next();
+};
+
+// Exported to be used in users.routes.js
+module.exports = { validateRegister, validateUpdateAccount };

@@ -50,38 +50,72 @@ const register = async (datos, rol) => {
         versionLegal: VERSION
     });
 
-// Returns the user's basic information
-return{
-    id: user.id,
-    nombreCompleto: user.nombreCompleto,
-    correo: user.correo,
-    rol: user.rol,
-    // Criterion 9: registered consents
-    consentimientos: {
-        aceptoTerminos: user.aceptoTerminos,
-        autorizoTratamientoDatos: user.autorizoTratamientoDatos
-    }
+    // Returns the user's basic information
+    return {
+        id: user.id,
+        nombreCompleto: user.nombreCompleto,
+        correo: user.correo,
+        rol: user.rol,
+        // Criterion 9: registered consents
+        consentimientos: {
+            aceptoTerminos: user.aceptoTerminos,
+            autorizoTratamientoDatos: user.autorizoTratamientoDatos
+        }
     };
 };
 
+// Account data returned to the client (HU-04 fields; never the hash or internal fields).
+// It is shared by getAccount and updateAccount so both answer with the same shape
+const formatearCuenta = (user) => ({
+    nombreCompleto: user.nombreCompleto,
+    tipoDocumento: user.tipoDocumento,
+    numeroDocumento: user.numeroDocumento,
+    correo: user.correo,
+    telefono: user.telefono
+});
+
 // Returns the information of registered users (HU-04)
-const getAccount = async (userId) =>{
+const getAccount = async (userId) => {
     const user = await User.findById(userId).lean();
-    if(!user){
+    if (!user) {
         throw createError(404, 'Cuenta no creada');
     }
-    if(!user.activo){
+    if (!user.activo) {
         throw createError(403, 'Cuenta inactiva');
     }
     // Only HU-04 data
-    return {
-        nombreCompleto: user.nombreCompleto,
-        tipoDocumento: user.tipoDocumento,
-        numeroDocumento: user.numeroDocumento,
-        correo: user.correo,
-        telefono: user.telefono
-    };
+    return formatearCuenta(user);
+};
+
+// Updates the account of the authenticated user (ADM-05 and VEN-05).
+// "datos" is already validated and only has the fields that the user's role can edit
+const updateAccount = async (id, datos) => {
+    // If the email changes, check that no other account already uses it
+    if (datos.correo) {
+        const repetido = await User.findOne({
+            correo: datos.correo,
+            _id: { $ne: id }
+        }).lean();
+
+        if (repetido) {
+            throw createError(409, 'El correo ya está registrado');
+        }
+    }
+
+    // $set only changes the fields received; { new: true } returns the document after the update.
+    // Only enabled accounts can be edited
+    const user = await User.findOneAndUpdate(
+        { _id: id, activo: true },
+        { $set: datos },
+        { new: true, runValidators: true }
+    ).lean();
+
+    if (!user) {
+        throw createError(404, 'Cuenta no encontrada');
+    }
+
+    return formatearCuenta(user);
 };
 
 // Exported for use in users.controller.js
-module.exports = { register, getAccount };
+module.exports = { register, getAccount, updateAccount };
