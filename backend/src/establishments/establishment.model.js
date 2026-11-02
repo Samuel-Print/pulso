@@ -21,8 +21,9 @@ const socialNetworkSchema = new mongoose.Schema(
 const salesChannelSchema = new mongoose.Schema(
   {
     tipo: { type: String, required: true, enum: SALES_CHANNEL_TYPES },
-    // The database requires the field to exist. It can be an empty string until
-    // the seller links the platform (HU-16).
+    // The database requires the field to exist. It is an empty string for in-person sales
+    // (no link) and for channels registered without a link (HU-06); HU-17 requires the
+    // link for all the other channels.
     enlace: { type: String, trim: true, maxlength: 200, default: '' },
     activo: { type: Boolean, default: true }
   },

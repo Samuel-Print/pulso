@@ -7,6 +7,7 @@ const {
   createEstablishment,
   listarEstablecimientosPropios,
   verEstablecimientoPropio,
+  vincularCanalesVenta,
   updateEstablishment
 } = require('./establishment.controller');
 const mapRoutes = require('./map/map.routes');
@@ -31,6 +32,15 @@ router.post(
 // the login puts in the JWT) while the POST above uses authorizeRoles
 // (claim "role", uppercase). Pending team decision on a single role middleware.
 const rolesGestion = verifyRole('vendedor', 'administrador');
+
+// HU-17 / ADM-17 / VEN-18: link or update sales channels on an owned establishment.
+// PUT /api/establishments/propios/:id/canales-venta
+router.put(
+  '/propios/:id/canales-venta',
+  verifyToken,
+  rolesGestion,
+  vincularCanalesVenta
+);
 
 // GET /api/establishments/propios
 router.get('/propios', verifyToken, rolesGestion, listarEstablecimientosPropios);
