@@ -9,7 +9,7 @@ process.env.JWT_SECRET = 'test-secret';
 const app = require('../app');
 const Establishment = require('./establishment.model');
 const Category = require('./category.model');
-const { validateEstablishmentRegistration } = require('./establishment.validator');
+const { validateEstablishmentRegistration, validateSalesChannels } = require('./establishment.validator');
 
 const CATEGORY_ID = '64b7f0c2a1b2c3d4e5f60718';
 const USER_ID = '64b7f0c2a1b2c3d4e5f60999';
@@ -94,7 +94,7 @@ test('validator: rejects links with dangerous schemes', () => {
   assert.deepEqual(validateEstablishmentRegistration(body).errors, []);
 
   body.canalesVenta = [{ tipo: 'web', enlace: 'javascript:alert(1)' }];
-  assert.deepEqual(fieldsOf(validateEstablishmentRegistration(body).errors), ['canalesVenta']);
+  assert.deepEqual(fieldsOf(validateEstablishmentRegistration(body).errors), ['canalesVenta[0].enlace']);
 });
 
 test('validator: blocks operator injection and drops disallowed fields', () => {
@@ -116,6 +116,38 @@ test('validator: accepts channels as plain text and removes repeated types', () 
   const { errors, data } = validateEstablishmentRegistration(body);
   assert.deepEqual(errors, []);
   assert.deepEqual(data.canalesVenta, [{ tipo: 'domicilios', enlace: '', activo: true }]);
+});
+
+// ---------- HU-17: link/update sales channels ----------
+
+test('HU-17 validator: accepts multiple valid channels', () => {
+  const { errors, data } = validateSalesChannels({
+    canalesVenta: [
+      { tipo: 'domicilios', enlace: 'https://pedidos.example.com' },
+      { tipo: 'whatsapp', enlace: 'https://wa.me/573001234567' },
+      { tipo: 'instagram', enlace: 'https://instagram.com/mi_negocio' },
+      { tipo: 'web', enlace: 'https://mi-negocio.example.com' }
+    ]
+  });
+  assert.deepEqual(errors, []);
+  assert.equal(data.canalesVenta.length, 4);
+  assert.equal(data.canalesVenta[1].activo, true);
+});
+
+test('HU-17 validator: rejects empty, invalid, repeated or malformed channels', () => {
+  assert.ok(validateSalesChannels({ canalesVenta: [] }).errors.length > 0);
+  assert.ok(validateSalesChannels({
+    canalesVenta: [{ tipo: 'whatsapp', enlace: 'javascript:alert(1)' }]
+  }).errors.length > 0);
+  assert.ok(validateSalesChannels({
+    canalesVenta: [
+      { tipo: 'web', enlace: 'https://mi-negocio.example.com' },
+      { tipo: 'web', enlace: 'https://otra.example.com' }
+    ]
+  }).errors.length > 0);
+  assert.ok(validateSalesChannels({
+    canalesVenta: [{ tipo: 'rappi', enlace: 'https://rappi.com' }]
+  }).errors.length > 0);
 });
 
 // ---------- Model ----------
