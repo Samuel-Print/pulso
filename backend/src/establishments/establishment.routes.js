@@ -6,7 +6,8 @@ const { ROLES } = require('../shared/utils/roles');
 const {
   createEstablishment,
   listarEstablecimientosPropios,
-  verEstablecimientoPropio
+  verEstablecimientoPropio,
+  updateEstablishment
 } = require('./establishment.controller');
 const mapRoutes = require('./map/map.routes');
 
@@ -36,5 +37,10 @@ router.get('/propios', verifyToken, rolesGestion, listarEstablecimientosPropios)
 
 // GET /api/establishments/propios/:id
 router.get('/propios/:id', verifyToken, rolesGestion, verEstablecimientoPropio);
+
+// ADM-14 and VEN-15: edit an establishment owned by the logged-in user.
+// PATCH and PUT behave the same: only the fields sent are changed.
+router.patch('/propios/:id', verifyToken, rolesGestion, updateEstablishment);
+router.put('/propios/:id', verifyToken, rolesGestion, updateEstablishment);
 
 module.exports = router;
