@@ -1,33 +1,33 @@
-// El service crea el usuario en la base de datos; el controller solo recibe y responde
+// The service creates the user in the database; the controller only receives the request and sends the response.
 const userService = require('./users.service');
 
-// Recibe un rol y devuelve un controlador, así se puede reutilizar para varios roles
+// Receives a role and returns a controller, allowing it to be reused for different roles.
 const crearControlador = (rol) => async (req, res) => {
     try {
-        // Llama al servicio con los datos ya validados
+        // Calls the service with the already validated data.
         const usuario = await userService.register(req.body, rol);
 
-        // Cuenta creada: 201
+        // Account created successfully: 201.
         return res.status(201).json({
             mensaje: 'Cuenta creada correctamente. Terminos y tratamiento de datos aceptados.',
             usuario
         });
     } catch (error) {
-        // Error 409 del servicio: correo o documento repetido
+        // Service error 409: duplicate email or document number.
         if (error.status === 409) {
             return res.status(409).json({
                 mensaje: error.message
             });
         }
 
-        // Código 11000: MongoDB rechazó un duplicado (por si dos personas se registran a la vez)
+        // Error code 11000: MongoDB rejected a duplicate entry (in case two users register simultaneously).
         if (error.code === 11000) {
             return res.status(409).json({
                 mensaje: 'El correo o el numero de documento ya existen'
             });
         }
 
-        // Error inesperado: el detalle solo se ve en la consola
+        // Unexpected error: details are only displayed in the console.
         console.error('Error en el registro:', error);
         return res.status(500).json({
             mensaje: 'Error en el servidor'
@@ -35,7 +35,24 @@ const crearControlador = (rol) => async (req, res) => {
     }
 };
 
-// Solo existe el registro de vendedor: los administradores no se crean por la API
+// GET /api/users/me: retrieves the authenticated user's account details.
+const getMyAccount = async (req, res)=> {
+    try{
+        // req.user is populated with the authenticated user's ID from the token.
+        const cuenta = await userService.getAccount(req.user.id);
+        return res.status(200).json({cuenta});
+    }
+    catch(error){
+        if(error.status === 404){
+            return res.status(404).json({mensaje: error.message});
+        }
+        console.error('Error al consultar la cuenta:', error);
+        return res.status(500).json({mensaje: 'Error en el servidor'});
+    }
+};
+
+// Only seller registration is available: administrators cannot be created through the API.
 module.exports = {
     registerSeller: crearControlador('vendedor'),
-}
+    getMyAccount
+};
