@@ -69,4 +69,9 @@ app.use('/api/auth', require('./auth/auth.routes'));
 //Rutas de usuarios
 app.use('/api/users', require('./users/users.routes'));
 
+//textos legales (terminos y politicas)
+app.use('/api/legal', require('./legal/legal.routes'));
+// Paths to disable and enable administrator accounts
+app.use('/api/users', require('./users/account.status.routes'));
+
 module.exports = app;

@@ -26,7 +26,12 @@ const userSchema = new mongoose.Schema(
 
     // Consentimientos pedidos en el registro
     aceptoTerminos: { type: Boolean, default: false },
-    autorizoTratamientoDatos: { type: Boolean, default: false } // CAMBIO: sangría
+    autorizoTratamientoDatos: { type: Boolean, default: false }, // CAMBIO: sangría
+
+    //cuando se aceptaron los terminos y el tratamiento de datos y la version del texto
+    fechaConsentimiento: {type: Date},
+    versionLegal: {type:String}
+
   },
   {
     // Agrega automáticamente createdAt y updatedAt

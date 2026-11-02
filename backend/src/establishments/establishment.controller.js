@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Establishment = require('./establishment.model');
 const Category = require('./category.model');
-const { validateEstablishmentRegistration } = require('./establishment.validator');
+const { validateEstablishmentRegistration, validateSalesChannels, validateEstablishmentUpdate } = require('./establishment.validator');
 const { geocodificar } = require('./geocoding.service');
 
 // The user id travels in the JWT. "id", "_id" or "sub" are accepted.
@@ -104,6 +104,73 @@ const createEstablishment = async (req, res) => {
   }
 };
 
+
+// HU-17 / ADM-17 / VEN-18: link or update sales channels for an existing establishment.
+// PUT /api/establishments/propios/:id/canales-venta
+// Only the owner of the establishment can change its channels.
+const vincularCanalesVenta = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ mensaje: 'El identificador del establecimiento no es válido.' });
+    }
+
+    const propietarioId = getUserId(req.user);
+    if (!propietarioId) {
+      return res.status(401).json({
+        mensaje: 'No se pudo identificar al usuario. Inicia sesión de nuevo.'
+      });
+    }
+
+    const { errors, data } = validateSalesChannels(req.body);
+    if (errors.length > 0) {
+      return res.status(400).json({
+        mensaje: 'No se pudieron vincular los canales. Revisa la información ingresada.',
+        errores: errors
+      });
+    }
+
+    // Sellers can modify only their own establishment; administrators can manage any establishment.
+    const filtroEstablecimiento = { _id: id };
+    if (String(req.user?.rol ?? '').trim().toLowerCase() !== 'administrador') {
+      filtroEstablecimiento.propietarioId = propietarioId;
+    }
+
+    const establecimiento = await Establishment.findOneAndUpdate(
+      filtroEstablecimiento,
+      { $set: { canalesVenta: data.canalesVenta } },
+      { returnDocument: 'after', runValidators: true }
+    );
+
+    if (!establecimiento) {
+      return res.status(404).json({
+        mensaje: 'Establecimiento no encontrado o no tienes permiso para modificarlo.'
+      });
+    }
+
+    return res.status(200).json({
+      mensaje: 'Los canales de venta se vincularon correctamente.',
+      establecimiento
+    });
+  } catch (error) {
+    if (error instanceof mongoose.Error.ValidationError) {
+      return res.status(400).json({
+        mensaje: 'No se pudieron vincular los canales. Revisa la información ingresada.',
+        errores: Object.values(error.errors).map((e) => ({
+          campo: e.path,
+          mensaje: e.message
+        }))
+      });
+    }
+
+    console.error('Error linking establishment sales channels:', error.message);
+    return res.status(500).json({
+      mensaje: 'Ocurrió un error al vincular los canales de venta. No se guardaron los cambios.'
+    });
+  }
+};
+
+
 // ADM-18 (Seller and Admin): list the establishments owned by the logged-in user.
 // GET /api/establishments/propios
 const listarEstablecimientosPropios = async (req, res) => {
@@ -148,8 +215,132 @@ const verEstablecimientoPropio = async (req, res) => {
   res.status(200).json({ establecimiento });
 };
 
+// ADM-14 and VEN-15 (Admin and Seller): edit an establishment owned by the logged-in user.
+// PATCH or PUT /api/establishments/propios/:id
+// Partial update: only the fields present in the body change. Someone else's establishment answers
+// 404, exactly like one that does not exist.
+const updateEstablishment = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const propietarioId = getUserId(req.user);
+
+    if (!propietarioId) {
+      return res.status(401).json({
+        mensaje: 'No se pudo identificar al usuario. Inicia sesión de nuevo.'
+      });
+    }
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ mensaje: 'El identificador no es válido' });
+    }
+
+    const establishment = await Establishment.findOne({ _id: id, propietarioId });
+    if (!establishment) {
+      return res.status(404).json({ mensaje: 'Establecimiento no encontrado' });
+    }
+
+    const current = establishment.toObject();
+    const { errors, data, sent } = validateEstablishmentUpdate(req.body, current);
+    if (errors.length > 0) {
+      return res.status(400).json({
+        mensaje: 'Hay campos con errores. Corrígelos e inténtalo de nuevo.',
+        errores: errors
+      });
+    }
+
+    // A new category must exist and be active
+    if (data.categoriaId && data.categoriaId !== String(current.categoriaId)) {
+      const categoryAvailable = await Category.exists({ _id: data.categoriaId, activa: true });
+      if (!categoryAvailable) {
+        return res.status(400).json({
+          mensaje: 'Hay campos con errores. Corrígelos e inténtalo de nuevo.',
+          errores: [
+            {
+              campo: 'categoriaId',
+              mensaje: 'La categoría seleccionada no existe o no está disponible. Elige una de la lista.'
+            }
+          ]
+        });
+      }
+    }
+
+    // Same owner cannot have two establishments with the same name (ignoring case and accents)
+    if (data.nombre) {
+      const isDuplicate = await Establishment.exists({
+        propietarioId,
+        nombre: data.nombre,
+        _id: { $ne: id }
+      }).collation({ locale: 'es', strength: 1 });
+      if (isDuplicate) {
+        return res.status(409).json({
+          mensaje: 'Ya tienes un establecimiento registrado con ese nombre. Usa otro nombre.',
+          errores: [{ campo: 'nombre', mensaje: 'Ya tienes un establecimiento con este nombre.' }]
+        });
+      }
+    }
+
+    // Sending a channel type without a link keeps the link and state it already had,
+    // so editing the list of channels never unlinks a platform
+    if (data.canalesVenta) {
+      const previous = new Map((current.canalesVenta ?? []).map((channel) => [channel.tipo, channel]));
+      data.canalesVenta = data.canalesVenta.map((channel) => {
+        const old = previous.get(channel.tipo);
+        return old && !channel.enlace ? { ...channel, enlace: old.enlace ?? '', activo: old.activo ?? true } : channel;
+      });
+    }
+
+    establishment.set(data);
+
+    // A new business status is a new "pulso"
+    if (data.estadoNegocio && data.estadoNegocio !== current.estadoNegocio) {
+      establishment.ultimaActualizacionPulso = new Date();
+    }
+
+    // The map position depends on the address: it is looked up again when the address changes,
+    // and removed if it cannot be found, so the map never shows an outdated place
+    const addressChanged =
+      (data.direccion && data.direccion !== current.direccion) ||
+      (data.barrioSector && data.barrioSector !== current.barrioSector);
+    if (addressChanged) {
+      const point = await geocodificar({
+        direccion: establishment.direccion,
+        barrioSector: establishment.barrioSector
+      });
+      establishment.ubicacion = point
+        ? { type: 'Point', coordinates: [point.lng, point.lat] }
+        : undefined;
+    }
+
+    await establishment.save();
+
+    return res.status(200).json({
+      mensaje: 'Establecimiento actualizado correctamente',
+      camposActualizados: sent,
+      establecimiento: establishment
+    });
+  } catch (error) {
+    if (error instanceof mongoose.Error.ValidationError) {
+      return res.status(400).json({
+        mensaje: 'Hay campos con errores. Corrígelos e inténtalo de nuevo.',
+        errores: Object.values(error.errors).map((e) => ({ campo: e.path, mensaje: e.message }))
+      });
+    }
+
+    console.error('Error updating the establishment:', error.message);
+    if (error.errInfo) {
+      console.error(JSON.stringify(error.errInfo, null, 2));
+    }
+
+    return res.status(500).json({
+      mensaje: 'No se pudo actualizar el establecimiento. Inténtalo de nuevo más tarde.'
+    });
+  }
+};
+
 module.exports = {
   createEstablishment,
   listarEstablecimientosPropios,
-  verEstablecimientoPropio
+  verEstablecimientoPropio,
+  vincularCanalesVenta,
+  updateEstablishment
 };

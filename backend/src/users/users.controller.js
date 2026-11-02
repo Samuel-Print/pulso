@@ -9,7 +9,7 @@ const crearControlador = (rol) => async (req, res) => {
 
         // Account created: 201
         return res.status(201).json({
-            mensaje: 'Cuenta creada correctamente',
+            mensaje: 'Cuenta creada correctamente. Terminos y tratamiento de datos aceptados.',
             usuario
         });
     } catch (error) {
@@ -51,12 +51,12 @@ const responderError = (res, error, contexto) => {
     return res.status(500).json({ mensaje: 'Error en el servidor' });
 };
 
-// GET /api/users/me: data of the user's own account
+// GET /api/users/me: data of the authenticated user's own account
 const getMyAccount = async (req, res) => {
     try {
-        // The id comes from the token (req.user), never from the URL
-        const usuario = await userService.getAccount(req.user.id);
-        return res.status(200).json({ usuario });
+        // req.user carries the id from the token, never from the URL
+        const cuenta = await userService.getAccount(req.user.id);
+        return res.status(200).json({ cuenta });
     } catch (error) {
         return responderError(res, error, 'la consulta de cuenta');
     }
@@ -66,19 +66,19 @@ const getMyAccount = async (req, res) => {
 // The id comes from the token, so a user can only edit their own account
 const updateMyAccount = async (req, res) => {
     try {
-        const usuario = await userService.updateAccount(req.user.id, req.body);
+        const cuenta = await userService.updateAccount(req.user.id, req.body);
 
         // Confirmation message required by the acceptance criteria
         return res.status(200).json({
             mensaje: 'Los datos de tu cuenta se actualizaron correctamente',
-            usuario
+            cuenta
         });
     } catch (error) {
         return responderError(res, error, 'la edición de cuenta');
     }
 };
 
-// Only seller registration exists: administrators are not created through the API
+// Only seller registration is available: administrators cannot be created through the API
 module.exports = {
     registerSeller: crearControlador('vendedor'),
     getMyAccount,

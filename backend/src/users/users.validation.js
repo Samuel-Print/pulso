@@ -7,11 +7,11 @@ const DOCUMENTO_REGEX = /^\d{5,15}$/;
 // Phone number (7-15 digits)
 const TELEFONO_REGEX = /^\d{7,15}$/;
 
-// Password: one lowercase letter, one uppercase letter, one number, one special character, minimum 8 characters
+// Password: one lowercase letter, one uppercase letter, one number, and one special character, at least 8 characters
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 // bcrypt only uses the first 72 bytes of the password
-const PASSWORD_MAX_BYTES = 72;
+const PASSWORD_MAX_BYTES = 72; // CHANGE
 
 // Allowed document types
 const TIPOS_DOCUMENTOS = ['CC', 'CE', 'TI', 'PASAPORTE', 'NIT'];
@@ -51,13 +51,13 @@ const validateRegister = (req, res, next) => {
 
     if (esTextoVacio(numeroDocumento)) {
         errores.numeroDocumento = 'El número de documento es obligatorio';
-    } else if (!DOCUMENTO_REGEX.test(numeroDocumento.trim())) {
+    } else if (!DOCUMENTO_REGEX.test(numeroDocumento.trim())) { // CHANGE: trim
         errores.numeroDocumento = 'El número de documento no es válido';
     }
 
     if (esTextoVacio(correo)) {
         errores.correo = 'El correo es obligatorio';
-    } else if (!EMAIL_REGEX.test(correo.trim())) {
+    } else if (!EMAIL_REGEX.test(correo.trim())) { // CHANGE: trim
         errores.correo = 'El correo no es válido';
     }
 
@@ -69,7 +69,7 @@ const validateRegister = (req, res, next) => {
 
     if (typeof contrasena !== 'string' || contrasena === '') {
         errores.contrasena = 'La contraseña es obligatoria';
-    } else if (Buffer.byteLength(contrasena, 'utf8') > PASSWORD_MAX_BYTES) {
+    } else if (Buffer.byteLength(contrasena, 'utf8') > PASSWORD_MAX_BYTES) { // CHANGE
         errores.contrasena = 'La contraseña es demasiado larga (máximo 72 caracteres)';
     } else if (!PASSWORD_REGEX.test(contrasena)) {
         errores.contrasena = 'La contraseña no es válida. Debe tener al menos 8 caracteres, una letra mayúscula, una letra minúscula, un número y un carácter especial';
@@ -84,7 +84,7 @@ const validateRegister = (req, res, next) => {
         errores.autorizoTratamientoDatos = 'Debes autorizar el tratamiento de tus datos personales';
     }
 
-    // If there are errors, answer 400 and stop here
+    // If there are errors, respond with 400 and stop here
     if (Object.keys(errores).length > 0) {
         return res.status(400).json({
             mensaje: 'Revisa los datos',
@@ -92,7 +92,7 @@ const validateRegister = (req, res, next) => {
         });
     }
 
-    // Everything is fine: leave the data clean before saving it
+    // Everything is valid: clean the data before saving it
     req.body.nombreCompleto = nombreCompleto.trim();
     req.body.tipoDocumento = tipoDocumento.trim().toUpperCase();
     req.body.numeroDocumento = numeroDocumento.trim();

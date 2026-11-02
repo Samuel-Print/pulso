@@ -6,7 +6,9 @@ const { ROLES } = require('../shared/utils/roles');
 const {
   createEstablishment,
   listarEstablecimientosPropios,
-  verEstablecimientoPropio
+  verEstablecimientoPropio,
+  vincularCanalesVenta,
+  updateEstablishment
 } = require('./establishment.controller');
 const mapRoutes = require('./map/map.routes');
 
@@ -31,10 +33,24 @@ router.post(
 // (claim "role", uppercase). Pending team decision on a single role middleware.
 const rolesGestion = verifyRole('vendedor', 'administrador');
 
+// HU-17 / ADM-17 / VEN-18: link or update sales channels on an owned establishment.
+// PUT /api/establishments/propios/:id/canales-venta
+router.put(
+  '/propios/:id/canales-venta',
+  verifyToken,
+  rolesGestion,
+  vincularCanalesVenta
+);
+
 // GET /api/establishments/propios
 router.get('/propios', verifyToken, rolesGestion, listarEstablecimientosPropios);
 
 // GET /api/establishments/propios/:id
 router.get('/propios/:id', verifyToken, rolesGestion, verEstablecimientoPropio);
+
+// ADM-14 and VEN-15: edit an establishment owned by the logged-in user.
+// PATCH and PUT behave the same: only the fields sent are changed.
+router.patch('/propios/:id', verifyToken, rolesGestion, updateEstablishment);
+router.put('/propios/:id', verifyToken, rolesGestion, updateEstablishment);
 
 module.exports = router;
