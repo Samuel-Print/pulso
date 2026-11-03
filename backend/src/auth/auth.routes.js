@@ -27,9 +27,9 @@ const limiter = (limit) =>
 router.post('/login', validateLogin, login);
 
 // Password recovery (3 steps)
-router.post('/recuperar/solicitar', limiter(5), validateRecoveryRequest, solicitar);
-router.post('/recuperar/verificar', limiter(10), validateRecoveryVerify, verificar);
-router.post('/recuperar/restablecer', limiter(10), validateRecoveryReset, restablecer);
+// router.post('/recuperar/solicitar', limiter(5), validateRecoveryRequest, solicitar);
+// router.post('/recuperar/verificar', limiter(10), validateRecoveryVerify, verificar);
+// router.post('/recuperar/restablecer', limiter(10), validateRecoveryReset, restablecer);
 
 // Exported to be mounted in app.js
 module.exports = router;

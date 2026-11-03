@@ -1,4 +1,4 @@
-import type { LoginResponse } from './authApi';
+import type { LoginResponse, Usuario } from './authApi';
 
 // Key under which the session is stored in the browser
 const KEY = 'pulso_session';
@@ -35,4 +35,14 @@ export function getSession(): LoginResponse | null {
 // Shortcut to get only the JWT, e.g. for the Authorization header of protected requests
 export function getToken(): string | null {
   return getSession()?.token ?? null;
+}
+
+// Updates some fields of the stored user (e.g. after editing the name in "Mi cuenta")
+// keeping the token and the same storage the session already lives in
+export function updateSessionUser(cambios: Partial<Usuario>) {
+  const session = getSession();
+  if (!session) return;
+
+  const persistent = localStorage.getItem(KEY) !== null;
+  saveSession({ ...session, usuario: { ...session.usuario, ...cambios } }, persistent);
 }

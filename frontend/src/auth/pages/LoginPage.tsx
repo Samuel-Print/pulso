@@ -6,6 +6,7 @@ import { Select } from '../../shared/components';
 import AuthLayout from '../components/AuthLayout';
 import { ApiError, login as loginRequest } from '../services/authApi';
 import { saveSession } from '../services/authStorage';
+import { tieneAccesoAlPanel } from '../utils/roles';
 
 // The page has two views that share the same form: sign in and create account
 type Tab = 'login' | 'register';
@@ -156,7 +157,8 @@ export default function LoginPage() {
       // Store the token and user data. "mantener" decides whether the session survives closing the browser
       saveSession(data, mantener);
       toast.success('¡Bienvenido de nuevo!');
-      navigate('/panel', { replace: true }); // ← change it to your real route
+      // Sellers and admins go to their panel (SellerLayout); any other role goes to the public home
+      navigate(tieneAccesoAlPanel(data.usuario.rol) ? '/mi-pulso' : '/', { replace: true });
     } catch (err) {
       // ApiError carries the message sent by the backend (401, 403...); anything else is unexpected
       toast.error(err instanceof ApiError ? err.message : 'Ocurrió un error inesperado');

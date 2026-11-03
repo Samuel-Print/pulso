@@ -1,25 +1,50 @@
 import { Routes, Route } from "react-router-dom";
 import RegisterEstablishmentPage from "../../establishments/pages/RegisterEstablishmentPage";
 import LandingPage from "../../pages/LandingPage";
+import MyAccountPage from "../../account/pages/MyAccountPage";
 import LoginPage  from '../../auth/pages/LoginPage';
 import RecoverPasswordPage from '../../auth/pages/RecoverPasswordPage';
+import { PublicLayout } from '../layouts/PublicLayout';
+import { SellerLayout } from '../layouts/SellerLayout';
+
+// Temporary screen for seller pages that are not built yet.
+// TODO: replace each <Pendiente /> with the real page component
+function Pendiente({ nombre }: { nombre: string }) {
+  return <h1 className="font-display text-2xl font-bold text-brand-ink">{nombre}</h1>;
+}
 
 // Central place where every route of the app is declared.
 // <Routes> renders only the first <Route> whose path matches the current URL.
-// App.tsx renders this component inside <main>, between the Navbar and the Footer
+// The layouts decide what surrounds each page: PublicLayout (Navbar + Footer),
+// SellerLayout (SellerSidebar) or nothing (full screen pages)
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Home page */}
-      <Route path="/" element={<LandingPage />} />
-
-      {/* Sign in / create account. App.tsx hides the Navbar and Footer on this route (RUTAS_SIN_LAYOUT) */}
+      {/* Full screen pages: no Navbar, no Footer, no sidebar */}
+      {/* Sign in / create account */}
       <Route path="/login" element={<LoginPage />} />
-
-      {/* Form to register a new establishment */}
-      <Route path="/establecimientos/registrar" element={<RegisterEstablishmentPage />} />
-
       <Route path="/recuperar-contrasena" element={<RecoverPasswordPage />} />
+
+      {/* Public area: Navbar + Footer */}
+      <Route element={<PublicLayout />}>
+        {/* Home page */}
+        <Route path="/" element={<LandingPage />} />
+      </Route>
+
+      {/* Seller area: SellerSidebar. Only reachable with a seller session */}
+      <Route element={<SellerLayout />}>
+        {/* Form to register a new establishment */}
+        <Route path="/establecimientos/registrar" element={<RegisterEstablishmentPage />} />
+
+        {/* Sidebar sections (same paths as NAV_ITEMS in Sellersidebar.tsx) */}
+        <Route path="/mi-pulso" element={<Pendiente nombre="Mi pulso" />} />
+        <Route path="/mis-negocios" element={<Pendiente nombre="Mis negocios" />} />
+        <Route path="/catalogo" element={<Pendiente nombre="Catálogo con IA" />} />
+        <Route path="/canales-de-venta" element={<Pendiente nombre="Canales de venta" />} />
+        <Route path="/explorar" element={<Pendiente nombre="Explorar negocios" />} />
+        <Route path="/mi-cuenta" element={<MyAccountPage />} />
+        <Route path="/ayuda" element={<Pendiente nombre="Ayuda" />} />
+      </Route>
     </Routes>
   );
 }
