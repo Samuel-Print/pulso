@@ -1,8 +1,18 @@
+/* Tailwind CSS v4 entry point: loads its base styles and utility classes */
 @import "tailwindcss";
+
+/* Pulso design tokens (raw CSS variables, e.g. --brand-ink) */
 @import "./shared/styles/tokens.css";
 
+/* Custom animations (heartbeat line, orbits) used by the landing and auth screens */
+@import "./shared/styles/animations.css";
+
+/* Maps the design tokens to Tailwind theme names.
+   Each "--color-*" entry generates utility classes: bg-brand-ink, text-mute, border-line-border...
+   "inline" makes Tailwind write var(--token) directly in the generated CSS, so changing a token
+   in tokens.css updates every utility without rebuilding the theme */
 @theme inline {
-  /* Brand */
+  /* Brand: main colors of Pulso (dark backgrounds, accent pink and burgundy) */
   --color-brand-ink: var(--brand-ink);
   --color-brand-night: var(--brand-night);
   --color-brand-panel: var(--brand-panel);
@@ -12,7 +22,7 @@
   --color-brand-accent-hover: var(--brand-accent-hover);
   --color-brand-borgona: var(--brand-borgona);
 
-  /* Surfaces */
+  /* Surfaces: page backgrounds, cards, chips and placeholders */
   --color-surface-paper: var(--surface-paper);
   --color-surface-white: var(--surface-white);
   --color-surface-chip: var(--surface-chip);
@@ -20,7 +30,7 @@
   --color-surface-accent-soft: var(--surface-accent-soft);
   --color-surface-dark-3: var(--surface-dark-3);
 
-  /* Text */
+  /* Text: body, muted and soft colors (the "soft" ones are meant for dark backgrounds) */
   --color-body: var(--text-body);
   --color-body-2: var(--text-body-2);
   --color-mute: var(--text-mute);
@@ -29,21 +39,21 @@
   --color-on-dark: var(--text-on-dark);
   --color-placeholder: var(--text-placeholder);
 
-  /* Lines */
+  /* Lines: borders and dividers, on light and dark backgrounds */
   --color-line-default: var(--line-default);
   --color-line-subtle: var(--line-subtle);
   --color-line-border: var(--line-border);
   --color-line-dark-2: var(--line-dark-2);
   --color-line-dark-3: var(--line-dark-3);
 
-  /* Map */
+  /* Map: colors used to draw the establishments map */
   --color-map-base: var(--map-base);
   --color-map-water: var(--map-water);
   --color-map-park: var(--map-park);
   --color-map-label: var(--map-label);
   --color-map-road: var(--map-road);
 
-  /* Business status */
+  /* Business status: one color per status (dot) plus a soft tint for tags and backgrounds */
   --color-status-normal: var(--status-normal);
   --color-status-normal-tint: var(--status-normal-tint);
   --color-status-normal-dark: var(--status-normal-dark);
@@ -56,6 +66,18 @@
   --color-status-recuperacion: var(--status-recuperacion);
   --color-status-recuperacion-tint: var(--status-recuperacion-tint);
 
+  /* Fonts: generate font-sans, font-display and font-mono.
+     sans = body text, display = logo and headings, mono = small uppercase labels */
   --font-sans: 'Instrument Sans Variable', sans-serif;
   --font-display: 'Bricolage Grotesque Variable', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+/* Base layer: global defaults applied to plain HTML elements.
+   Being in "base", any utility class on an element can still override them */
+@layer base {
+  body {
+    /* Default font for the whole app, with smoother text rendering */
+    @apply font-sans antialiased;
+  }
 }
