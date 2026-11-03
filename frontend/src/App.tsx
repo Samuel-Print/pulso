@@ -4,7 +4,7 @@ import { Footer, Navbar } from './shared/components';
 import AppRoutes from './shared/routes/AppRoutes';
 
 // Rutas que se ven a pantalla completa, sin header ni footer
-const RUTAS_SIN_LAYOUT = ['/login'];
+const RUTAS_SIN_LAYOUT = ['/login', '/recuperar-contrasena'];
 
 function App() {
   const { pathname } = useLocation();

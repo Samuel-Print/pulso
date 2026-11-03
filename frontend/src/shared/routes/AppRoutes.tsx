@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import RegisterEstablishmentPage from "../../establishments/pages/RegisterEstablishmentPage";
 import LandingPage from "../../pages/LandingPage";
 import LoginPage  from '../../auth/pages/LoginPage';
+import RecoverPasswordPage from '../../auth/pages/RecoverPasswordPage';
 
 // Central place where every route of the app is declared.
 // <Routes> renders only the first <Route> whose path matches the current URL.
@@ -17,6 +18,8 @@ export default function AppRoutes() {
 
       {/* Form to register a new establishment */}
       <Route path="/establecimientos/registrar" element={<RegisterEstablishmentPage />} />
+
+      <Route path="/recuperar-contrasena" element={<RecoverPasswordPage />} />
     </Routes>
   );
 }

@@ -22,10 +22,10 @@ const PASSWORD_RULES = [
 
 // Options of the document type select
 const DOCUMENT_TYPES = [
-  { value: 'CC', label: 'Cédula de ciudadanía' },
-  { value: 'CE', label: 'Cédula de extranjería' },
-  { value: 'NIT', label: 'NIT' },
-  { value: 'PAS', label: 'Pasaporte' },
+    { value: 'CC', label: 'Cédula de ciudadanía' },
+    { value: 'CE', label: 'Cédula de extranjería' },
+    { value: 'NIT', label: 'NIT' },
+    { value: 'PASAPORTE', label: 'Pasaporte' },
 ];
 
 // Valid email pattern: text + @ + text + dot + text, no spaces
