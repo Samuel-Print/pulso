@@ -6,6 +6,7 @@ import LoginPage  from '../../auth/pages/LoginPage';
 import RecoverPasswordPage from '../../auth/pages/RecoverPasswordPage';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { SellerLayout } from '../layouts/SellerLayout';
+import DiscoverPage from '../../map/pages/DiscoverPage';
 
 // Temporary screen for seller pages that are not built yet.
 // TODO: replace each <Pendiente /> with the real page component
@@ -24,6 +25,7 @@ export default function AppRoutes() {
       {/* Sign in / create account */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/recuperar-contrasena" element={<RecoverPasswordPage />} />
+      <Route path="/descubrir" element={<DiscoverPage />} />
 
       {/* Public area: Navbar + Footer */}
       <Route element={<PublicLayout />}>

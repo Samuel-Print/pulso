@@ -7,3 +7,4 @@ export { Modal } from './Modal';
 export { Navbar } from './Navbar';
 export { Select } from './Select';
 export { Textarea } from './Textarea';
+export { Header } from './Header';
