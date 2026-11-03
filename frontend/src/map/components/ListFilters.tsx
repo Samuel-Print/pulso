@@ -85,7 +85,7 @@ export function ListFilters({
               onClick={() => onStatusChange(value)}
               aria-pressed={active}
               className={cn(
-                'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors',
+                'inline-flex cursor-pointer h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink',
                 active
                   ? 'border-brand-ink bg-brand-ink text-on-dark'
@@ -110,7 +110,7 @@ export function ListFilters({
           onClick={onNearbyToggle}
           aria-pressed={nearby}
           className={cn(
-            'inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors',
+            'inline-flex h-10 cursor-pointer shrink-0 items-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink',
             nearby
               ? 'border-brand-ink bg-brand-ink text-on-dark'

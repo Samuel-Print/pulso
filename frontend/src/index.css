@@ -81,3 +81,21 @@
     @apply font-sans antialiased;
   }
 }
+
+/* Label with the business name on the pin: dark, like in the mockup */
+.leaflet-tooltip.pulso-tooltip {
+  background: var(--brand-ink);
+  color: var(--text-on-dark);
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  font-style: normal;
+  box-shadow: none;
+}
+/* Little arrow pointing at the pin, of the same color */
+.leaflet-tooltip-top.pulso-tooltip::before {
+  border-top-color: var(--brand-ink);
+}

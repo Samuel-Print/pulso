@@ -22,7 +22,7 @@ export function EstablishmentCard({ establishment, selected, onSelect }: Establi
       onClick={() => onSelect(id)}
       aria-pressed={selected}
       className={cn(
-        'flex w-full flex-col gap-2 rounded-2xl border-[1.5px] px-4 py-3.5 text-left transition-colors',
+        'flex w-full cursor-pointer flex-col gap-2 rounded-2xl border-[1.5px] px-4 py-3.5 text-left transition-colors',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink',
         selected ? 'border-brand-ink bg-surface-white' : 'border-transparent hover:bg-surface-white'
       )}
@@ -58,7 +58,7 @@ export function EstablishmentCard({ establishment, selected, onSelect }: Establi
         ))}
       </span>
 
-      <span className="pl-5.5 text-sm text-body-2">“{mensajeDelDia}”</span>
+      {mensajeDelDia && <span className="pl-5.5 text-sm text-body-2">“{mensajeDelDia}”</span>}
     </button>
   );
 }

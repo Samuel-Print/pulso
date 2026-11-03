@@ -27,7 +27,7 @@ function digitsOf(phone: string): string {
 // Builds the "Pídele directo" buttons from the channels the business has.
 // Order is fixed (WhatsApp first) so the main way to order is always on top
 function getDirectChannels(establishment: MapEstablishment): DirectChannel[] {
-  const { canales, telefono, instagram, rappiUrl, webUrl } = establishment;
+  const { canales, telefono, instagramUrl, rappiUrl, webUrl } = establishment;
   const channels: DirectChannel[] = [];
 
   if (canales.includes('whatsapp')) {
@@ -41,12 +41,8 @@ function getDirectChannels(establishment: MapEstablishment): DirectChannel[] {
   if (canales.includes('rappi') && rappiUrl) {
     channels.push({ name: 'Rappi', hint: 'Pide con domicilio', href: rappiUrl });
   }
-  if (canales.includes('instagram') && instagram) {
-    channels.push({
-      name: 'Instagram',
-      hint: 'Mira su catálogo y novedades',
-      href: `https://instagram.com/${instagram}`
-    });
+  if (canales.includes('instagram') && instagramUrl) {
+    channels.push({ name: 'Instagram', hint: 'Mira su catálogo y novedades', href: instagramUrl });
   }
   if (canales.includes('web') && webUrl) {
     channels.push({ name: 'Página web', hint: 'Visita su tienda en línea', href: webUrl });
@@ -89,7 +85,7 @@ export function EstablishmentDetail({ establishment, onClose, className }: Estab
             type="button"
             onClick={onClose}
             aria-label="Cerrar detalle"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-line-border bg-surface-white text-brand-ink transition-colors hover:bg-surface-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
+            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-line-border bg-surface-white text-brand-ink transition-colors hover:bg-surface-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
           >
             <CloseIcon className="size-4" />
           </button>
@@ -109,10 +105,12 @@ export function EstablishmentDetail({ establishment, onClose, className }: Estab
       </header>
 
       <div className="flex flex-col gap-5 px-6 py-5">
-        <div className="rounded-xl bg-surface-paper px-4 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-mute">Hoy</p>
-          <p className="mt-0.5 text-[17px] font-semibold text-brand-ink">{mensajeDelDia}</p>
-        </div>
+        {mensajeDelDia && (
+          <div className="rounded-xl bg-surface-paper px-4 py-3">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-mute">Hoy</p>
+            <p className="mt-0.5 text-[17px] font-semibold text-brand-ink">{mensajeDelDia}</p>
+          </div>
+        )}
 
         <p className="text-sm leading-relaxed text-body-2">{descripcion}</p>
 
@@ -147,18 +145,17 @@ export function EstablishmentDetail({ establishment, onClose, className }: Estab
                       target={href.startsWith('http') ? '_blank' : undefined}
                       rel="noopener noreferrer"
                       className={cn(
-                        'flex items-center justify-between gap-3 rounded-xl px-4 py-3 transition-colors',
-                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink',
-                        primary
-                          ? 'bg-brand-ink text-on-dark hover:bg-brand-panel-2'
-                          : 'border border-line-border bg-surface-white text-brand-ink hover:bg-surface-paper'
+                        'group flex items-center justify-between gap-3 rounded-xl px-4 py-3 transition-colors',
+                        'border border-line-border bg-surface-white text-brand-ink',
+                        'hover:border-brand-ink hover:bg-brand-ink hover:text-on-dark',
+                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink'
                       )}
                     >
                       <span>
                         <span className="block text-[15px] font-semibold">{name}</span>
                         <span className={cn('block text-xs', primary ? 'text-soft-2' : 'text-mute')}>{hint}</span>
                       </span>
-                      <ArrowRightIcon className={cn('size-4 shrink-0', primary && 'text-brand-accent')} />
+                      <ArrowRightIcon className="size-4 shrink-0 transition-colors group-hover:text-brand-accent" />
                     </a>
                   </li>
                 );

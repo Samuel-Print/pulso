@@ -15,16 +15,6 @@ export const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
 // Statuses that count as "atendiendo" in the "7 de 10 atendiendo" counter
 export const ATTENDING_STATUSES: BusinessStatus[] = ['normal', 'parcial', 'solo_domicilios'];
 
-// Soft halo behind each map pin (the status color at low opacity).
-// Written out in full so Tailwind generates the classes at build time
-export const PIN_HALO_STYLES: Record<BusinessStatus, string> = {
-  normal: 'bg-status-normal/25',
-  parcial: 'bg-status-parcial/25',
-  solo_domicilios: 'bg-status-domicilios/25',
-  cerrado_temporalmente: 'bg-status-cerrado/25',
-  en_recuperacion: 'bg-status-recuperacion/25'
-};
-
 // Ring around the dot in the detail panel, same idea as the halo (classes written out in full)
 export const DOT_RING_STYLES: Record<BusinessStatus, string> = {
   normal: 'ring-status-normal/25',
@@ -46,15 +36,20 @@ export function getStatusLabel(status: BusinessStatus): string {
   return BUSINESS_STATUS_OPTIONS.find((option) => option.value === status)?.label ?? status;
 }
 
-// Point used as "you are here" for the "Cerca de mí" sort, in map percent.
-// TODO: replace with navigator.geolocation once the establishments have real coordinates
-export const SIMULATED_USER_POSITION = { x: 46, y: 42 };
+// Initial view of the map: downtown Pereira. Used while there is nothing to fit
+export const PEREIRA_CENTER: [number, number] = [4.8133, -75.6961];
+export const DEFAULT_ZOOM = 13;
+export const SELECTED_ZOOM = 16;
 
-export const MAP_ZONE_LABELS = [
-  { name: 'Álamos', x: 25, y: 14 },
-  { name: 'Pinares', x: 76, y: 15 },
-  { name: 'Centro', x: 47, y: 34 },
-  { name: 'Circunvalar', x: 61, y: 70 },
-  { name: 'Cuba', x: 15, y: 77 },
-  { name: 'Dosquebradas', x: 79, y: 87 }
-];
+// Standard OpenStreetMap tiles. The attribution is required by the OSM tile usage policy
+export const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+export const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
+// Hex of each status for the map pins. They read the design tokens, so tokens.css stays the single source
+export const PIN_COLORS: Record<BusinessStatus, string> = {
+  normal: 'var(--status-normal)',
+  parcial: 'var(--status-parcial)',
+  solo_domicilios: 'var(--status-domicilios)',
+  cerrado_temporalmente: 'var(--status-cerrado)',
+  en_recuperacion: 'var(--status-recuperacion)'
+};

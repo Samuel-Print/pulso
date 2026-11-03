@@ -1,25 +1,28 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { Header } from '../../shared/components';
+import { parseApiError } from '../../shared/utils/apiError';
 import { cn } from '../../shared/utils/cn';
 import { EstablishmentDetail } from '../components/EstablishmentDetail';
 import { EstablishmentList } from '../components/EstablishmentList';
 import { MapView } from '../components/MapView';
 import { ATTENDING_STATUSES, STATUS_FILTERS } from '../constants';
-import { SAMPLE_ESTABLISHMENTS } from '../services/sampleEstablishments';
-import type { StatusFilter } from '../types';
+import { getMapEstablishments } from '../services/mapService';
+import type { MapEstablishment, StatusFilter } from '../types';
+import { useUserPosition } from '../useUserPosition';
 import { filterEstablishments } from '../utils';
-
-// TODO: replace with the establishments that come from the API
-const ESTABLISHMENTS = SAMPLE_ESTABLISHMENTS;
-
-// Options of the selects are built from the data, so a new category or zone appears by itself
-const CATEGORIES = [...new Set(ESTABLISHMENTS.map((item) => item.categoria))].sort();
-const ZONES = [...new Set(ESTABLISHMENTS.map((item) => item.zona))].sort();
 
 // Discover screen: Header on top, then the list, the map and (when a business is selected) its detail.
 // On large screens the three share the row. On small screens the list and the map take turns,
 // and the detail opens on top of them
 export default function DiscoverPage() {
+  // Real establishments from GET /api/establishments/map
+  const [establishments, setEstablishments] = useState<MapEstablishment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Changing this number runs the request again ("Intentar de nuevo")
+  const [reloadKey, setReloadKey] = useState(0);
+
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<StatusFilter>('todos');
   const [category, setCategory] = useState('');
@@ -28,10 +31,41 @@ export default function DiscoverPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Only used below the "lg" breakpoint, where the list and the map do not fit side by side
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
+  const { position: userPosition, request: requestPosition } = useUserPosition();
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getMapEstablishments(controller.signal)
+      .then((list) => {
+        setEstablishments(list);
+        setErrorMessage(null);
+      })
+      .catch((error: unknown) => {
+        // A cancelled request (the screen closed or the effect ran twice in dev) is not an error to show
+        if (controller.signal.aborted) return;
+        setErrorMessage(parseApiError(error).mensaje);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  function retry() {
+    setLoading(true);
+    setErrorMessage(null);
+    setReloadKey((key) => key + 1);
+  }
+
+  // Options of the selects are built from the data, so a new category or zone appears by itself
+  const categories = useMemo(() => [...new Set(establishments.map((item) => item.categoria))].sort(), [establishments]);
+  const zones = useMemo(() => [...new Set(establishments.map((item) => item.zona))].sort(), [establishments]);
 
   const filtered = useMemo(
-    () => filterEstablishments(ESTABLISHMENTS, { search, status, category, zone, nearby }),
-    [search, status, category, zone, nearby]
+    () => filterEstablishments(establishments, { search, status, category, zone, nearby, userPosition }),
+    [establishments, search, status, category, zone, nearby, userPosition]
   );
 
   // Numbers on the chips always count the whole list, so they do not jump when other filters change
@@ -40,14 +74,14 @@ export default function DiscoverPage() {
     for (const { value } of STATUS_FILTERS) {
       result[value] =
         value === 'todos'
-          ? ESTABLISHMENTS.length
-          : ESTABLISHMENTS.filter((item) => item.estadoNegocio === value).length;
+          ? establishments.length
+          : establishments.filter((item) => item.estadoNegocio === value).length;
     }
     return result;
-  }, []);
+  }, [establishments]);
 
-  const attending = ESTABLISHMENTS.filter((item) => ATTENDING_STATUSES.includes(item.estadoNegocio)).length;
-  const selected = ESTABLISHMENTS.find((item) => item.id === selectedId) ?? null;
+  const attending = establishments.filter((item) => ATTENDING_STATUSES.includes(item.estadoNegocio)).length;
+  const selected = establishments.find((item) => item.id === selectedId) ?? null;
 
   // Esc closes the detail panel
   useEffect(() => {
@@ -59,6 +93,22 @@ export default function DiscoverPage() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [selectedId]);
 
+  // "Cerca de mí" needs the real position: the browser asks for permission the first time
+  const toggleNearby = useCallback(async () => {
+    if (nearby) {
+      setNearby(false);
+      return;
+    }
+    const point = userPosition ?? (await requestPosition());
+    if (point) {
+      setNearby(true);
+    } else {
+      toast.error('No pudimos obtener tu ubicación', {
+        description: 'Activa el permiso de ubicación en tu navegador para ordenar por cercanía.'
+      });
+    }
+  }, [nearby, userPosition, requestPosition]);
+
   function clearFilters() {
     setSearch('');
     setStatus('todos');
@@ -68,7 +118,7 @@ export default function DiscoverPage() {
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-surface-paper">
+    <div className="flex h-dvh flex-col bg-surface-paper italic">
       <Header searchValue={search} onSearchChange={setSearch} />
 
       {/* min-h-0 lets the list and the map scroll inside this area instead of growing the page.
@@ -77,22 +127,25 @@ export default function DiscoverPage() {
         <EstablishmentList
           className={cn('w-full lg:flex lg:w-115 lg:shrink-0', mobileView === 'list' ? 'flex' : 'hidden')}
           establishments={filtered}
-          total={ESTABLISHMENTS.length}
+          total={establishments.length}
           attending={attending}
           counts={counts}
           status={status}
           onStatusChange={setStatus}
-          categories={CATEGORIES}
+          categories={categories}
           category={category}
           onCategoryChange={setCategory}
-          zones={ZONES}
+          zones={zones}
           zone={zone}
           onZoneChange={setZone}
           nearby={nearby}
-          onNearbyToggle={() => setNearby((value) => !value)}
+          onNearbyToggle={toggleNearby}
           selectedId={selectedId}
           onSelect={setSelectedId}
           onClearFilters={clearFilters}
+          loading={loading}
+          errorMessage={errorMessage}
+          onRetry={retry}
         />
 
         <MapView
@@ -100,6 +153,7 @@ export default function DiscoverPage() {
           establishments={filtered}
           selectedId={selectedId}
           onSelect={setSelectedId}
+          userPosition={userPosition}
         />
 
         {/* Detail: a column on extra large screens, a panel on top of the map on smaller ones */}

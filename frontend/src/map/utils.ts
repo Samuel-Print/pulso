@@ -1,5 +1,4 @@
-import { SIMULATED_USER_POSITION } from './constants';
-import type { MapEstablishment, StatusFilter } from './types';
+import type { LatLng, MapEstablishment, StatusFilter } from './types';
 
 // Lowercase and without accents, so "cafe" finds "Café"
 export function normalize(text: string): string {
@@ -23,16 +22,23 @@ export interface EstablishmentFilters {
   category: string;
   zone: string;
   nearby: boolean;
+  // Where the person is. "Cerca de mí" only sorts when this is known
+  userPosition: LatLng | null;
 }
 
-function distanceToUser({ posicion }: MapEstablishment): number {
-  return Math.hypot(posicion.x - SIMULATED_USER_POSITION.x, posicion.y - SIMULATED_USER_POSITION.y);
+// Distance in kilometers between two points on Earth (haversine formula)
+export function distanceKm(a: LatLng, b: LatLng): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
 // Applies the search box, the status chips and the selects. With "Cerca de mí" it sorts by distance
 export function filterEstablishments(
   establishments: MapEstablishment[],
-  { search, status, category, zone, nearby }: EstablishmentFilters
+  { search, status, category, zone, nearby, userPosition }: EstablishmentFilters
 ): MapEstablishment[] {
   const query = normalize(search);
 
@@ -43,10 +49,11 @@ export function filterEstablishments(
     if (!query) return true;
 
     const searchable = normalize(
-      [item.nombre, item.categoria, item.zona, item.sector, item.descripcion, item.mensajeDelDia].join(' ')
+      [item.nombre, item.categoria, item.zona, item.sector, item.descripcion, item.mensajeDelDia ?? ''].join(' ')
     );
     return searchable.includes(query);
   });
 
-  return nearby ? [...result].sort((a, b) => distanceToUser(a) - distanceToUser(b)) : result;
+  if (!nearby || !userPosition) return result;
+  return [...result].sort((a, b) => distanceKm(userPosition, a) - distanceKm(userPosition, b));
 }
