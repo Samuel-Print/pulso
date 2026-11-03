@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '../shared/utils/buttonClasses';
-import './LandingPage.css';
 
 
 

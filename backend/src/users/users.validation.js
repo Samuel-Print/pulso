@@ -178,4 +178,4 @@ const validateUpdateAccount = (req, res, next) => {
 };
 
 // Exported to be used in users.routes.js
-module.exports = { validateRegister, validateUpdateAccount };
+module.exports = { validateRegister, validateUpdateAccount, PASSWORD_REGEX, PASSWORD_MAX_BYTES };
