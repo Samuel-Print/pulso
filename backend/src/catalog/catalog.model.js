@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
 const { ORIGINS, PUBLICATION_STATES, LIMITS } = require('./catalog.constants');
 
-// Los nombres de campo (en español) reflejan el $jsonSchema de la colección "productos".
-// Si cambia el validador en la base de datos, cambia también este archivo.
+// The field names (in Spanish) mirror the $jsonSchema of the "productos" collection.
+// If the validator in the database changes, this file must change too.
 const productSchema = new mongoose.Schema(
   {
     establecimientoId: {
@@ -17,7 +17,7 @@ const productSchema = new mongoose.Schema(
 
     precio: { type: Number, min: 0, max: LIMITS.PRICE_MAX },
 
-    // Rutas públicas de las fotos, ej. "/uploads/productos/abc123.jpg"
+    // Public paths of the photos, e.g. "/uploads/productos/abc123.jpg"
     fotos: { type: [String], default: [] },
 
     origen: { type: String, required: true, enum: Object.values(ORIGINS) },
@@ -27,7 +27,7 @@ const productSchema = new mongoose.Schema(
       enum: Object.values(PUBLICATION_STATES),
       default: PUBLICATION_STATES.DRAFT
     },
-    // Los productos se desactivan, nunca se borran (RNF-13)
+    // Products are deactivated, never deleted (RNF-13)
     activo: { type: Boolean, required: true, default: true }
   },
   {
@@ -37,7 +37,7 @@ const productSchema = new mongoose.Schema(
   }
 );
 
-// Consultas más comunes: catálogo de un establecimiento filtrado por estado
+// Most common queries: the catalog of an establishment filtered by status
 productSchema.index({ establecimientoId: 1, estadoPublicacion: 1, activo: 1 });
 
 module.exports = mongoose.models.Product || mongoose.model('Product', productSchema);

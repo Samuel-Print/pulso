@@ -3,8 +3,8 @@ const { LIMITS, PHOTO_REQUIRED_TO_PUBLISH } = require('./catalog.constants');
 
 const isBlank = (v) => v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
 
-// El precio llega como texto (multipart/form-data) o número (JSON).
-// Formato aceptado: dígitos con punto decimal opcional (máx. 2 decimales). Sin separadores de miles.
+// The price arrives as text (multipart/form-data) or as a number (JSON).
+// Accepted format: digits with an optional decimal point (max. 2 decimals). No thousands separators.
 const parsePrice = (raw) => {
   if (typeof raw === 'number') {
     return Number.isFinite(raw) ? raw : NaN;
@@ -28,10 +28,10 @@ const validateText = (errors, campo, value, label, { min = 1, max }) => {
   return clean;
 };
 
-// Valida los campos del producto que envía el vendedor/administrador.
-//  partial: false -> creación (solo "nombre" es obligatorio; el borrador puede estar incompleto)
-//  partial: true  -> edición (solo se validan los campos que vengan en el body)
-// La información COMPLETA se exige al publicar (getMissingFieldsForPublish), no aquí.
+// Validates the product fields sent by the seller/administrator.
+//  partial: false -> creation (only "nombre" is required; the draft can be incomplete)
+//  partial: true  -> edit (only the fields that come in the body are validated)
+// COMPLETE information is required when publishing (getMissingFieldsForPublish), not here.
 const validateProductInput = (body = {}, { partial = false } = {}) => {
   const errors = [];
   const data = {};
@@ -50,7 +50,7 @@ const validateProductInput = (body = {}, { partial = false } = {}) => {
       max: LIMITS.DESCRIPTION_MAX
     });
   } else if (partial && has('descripcion')) {
-    data.descripcion = ''; // vaciar el campo en una edición
+    data.descripcion = ''; // empty the field in an edit
   }
 
   if (has('categoria') && !isBlank(body.categoria)) {
@@ -80,8 +80,8 @@ const validateProductInput = (body = {}, { partial = false } = {}) => {
   return { errors, data };
 };
 
-// Criterio 3: campos requeridos antes de publicar.
-// Devuelve la lista de campos que faltan (vacía = listo para publicar).
+// Criterion 3: required fields before publishing.
+// Returns the list of missing fields (empty = ready to publish).
 const getMissingFieldsForPublish = (product) => {
   const missing = [];
   if (isBlank(product.nombre)) missing.push({ campo: 'nombre', mensaje: 'Falta el nombre.' });

@@ -11,7 +11,7 @@ const { toPublicPath, removeStoredFiles, removeUploadedFiles } = require('./cata
 
 const VALIDATION_MESSAGE = 'Hay campos con errores. Corrígelos e inténtalo de nuevo.';
 
-// El id del usuario viaja en el JWT ("id", "_id" o "sub"), igual que en establishments
+// The user id travels in the JWT ("id", "_id" or "sub"), same as in establishments
 const getUserId = (user) => {
   const id = user?.id ?? user?._id ?? user?.sub;
   return mongoose.isValidObjectId(id) ? String(id) : null;
@@ -20,11 +20,11 @@ const getUserId = (user) => {
 const unauthorized = (res) =>
   res.status(401).json({ mensaje: 'No se pudo identificar al usuario. Inicia sesión de nuevo.' });
 
-// Un establecimiento ajeno responde igual que uno que no existe (404)
+// An establishment owned by someone else answers the same as one that does not exist (404)
 const ownsEstablishment = (establecimientoId, userId) =>
   Establishment.exists({ _id: establecimientoId, propietarioId: userId, activo: true });
 
-// Busca un producto SOLO si pertenece a un establecimiento del usuario
+// Finds a product ONLY if it belongs to an establishment of the user
 const findOwnedProduct = async (productId, userId) => {
   const product = await Product.findById(productId);
   if (!product) return null;
@@ -44,7 +44,7 @@ const handleError = (res, error, action) => {
   return res.status(500).json({ mensaje: `No se pudo ${action}. Inténtalo de nuevo más tarde.` });
 };
 
-// "fotosEliminar" puede llegar como arreglo, como texto JSON o como un solo valor
+// "fotosEliminar" can arrive as an array, as JSON text or as a single value
 const parseList = (raw) => {
   if (raw === undefined || raw === null || raw === '') return [];
   if (Array.isArray(raw)) return raw.map(String);
@@ -53,7 +53,7 @@ const parseList = (raw) => {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed.map(String);
     } catch {
-      // no era JSON: se toma como un solo valor
+      // it was not JSON: it is taken as a single value
     }
     return [raw];
   }
@@ -61,9 +61,9 @@ const parseList = (raw) => {
 };
 
 // ---------------------------------------------------------------------------
-// ADM-11 / VEN-12 · Criterio 1: cargar la información del catálogo manualmente.
-// POST /api/catalog/productos   (multipart/form-data o JSON)
-// Crea el producto como BORRADOR para poder revisarlo antes de publicar.
+// ADM-11 / VEN-12 · Criterion 1: load the catalog information manually.
+// POST /api/catalog/productos   (multipart/form-data or JSON)
+// Creates the product as a DRAFT so it can be reviewed before publishing.
 // ---------------------------------------------------------------------------
 const createProduct = async (req, res) => {
   const files = req.files ?? [];
@@ -90,7 +90,7 @@ const createProduct = async (req, res) => {
       return res.status(404).json({ mensaje: 'Establecimiento no encontrado' });
     }
 
-    // Mismo nombre en el mismo establecimiento (sin distinguir mayúsculas ni tildes)
+    // Same name in the same establishment (ignoring case and accents)
     const duplicate = await Product.exists({
       establecimientoId: body.establecimientoId,
       nombre: data.nombre,
@@ -125,7 +125,7 @@ const createProduct = async (req, res) => {
 };
 
 // ---------------------------------------------------------------------------
-// Criterio 2: revisar el catálogo antes de publicarlo.
+// Criterion 2: review the catalog before publishing it.
 // GET /api/catalog/productos?establecimientoId=...&estadoPublicacion=borrador
 // ---------------------------------------------------------------------------
 const listOwnProducts = async (req, res) => {
@@ -149,7 +149,7 @@ const listOwnProducts = async (req, res) => {
 
     const productos = await Product.find(filter).sort({ fechaCreacion: -1 }).lean();
 
-    // Cada producto trae qué le falta para poder publicarse
+    // Each product carries what it is still missing to be published
     const revisados = productos.map((p) => ({
       ...p,
       faltantesParaPublicar: getMissingFieldsForPublish(p)
@@ -190,11 +190,11 @@ const getOwnProduct = async (req, res) => {
 };
 
 // ---------------------------------------------------------------------------
-// Corregir un producto después de revisarlo (criterio 2).
+// Fix a product after reviewing it (criterion 2).
 // PATCH /api/catalog/productos/:id
-//  - Solo cambian los campos enviados.
-//  - Fotos nuevas (campo "fotos") se agregan; "fotosEliminar" quita las indicadas.
-//  - Si el producto ya está publicado, debe seguir completo después del cambio.
+//  - Only the fields sent are changed.
+//  - New photos (field "fotos") are added; "fotosEliminar" removes the ones indicated.
+//  - If the product is already published, it must remain complete after the change.
 // ---------------------------------------------------------------------------
 const updateProduct = async (req, res) => {
   const files = req.files ?? [];
@@ -218,14 +218,14 @@ const updateProduct = async (req, res) => {
     const body = req.body ?? {};
     const { errors, data } = validateProductInput(body, { partial: true });
 
-    // Fotos: solo se pueden quitar las que el producto realmente tiene
+    // Photos: only the ones the product really has can be removed
     const toRemove = parseList(body.fotosEliminar).filter((f) => product.fotos.includes(f));
     const remaining = product.fotos.filter((f) => !toRemove.includes(f));
     if (remaining.length + files.length > LIMITS.MAX_PHOTOS) {
       errors.push({ campo: 'fotos', mensaje: `Un producto puede tener máximo ${LIMITS.MAX_PHOTOS} fotos.` });
     }
 
-    // Nombre repetido en el mismo establecimiento
+    // Name repeated in the same establishment
     if (data.nombre && !errors.some((e) => e.campo === 'nombre')) {
       const duplicate = await Product.exists({
         establecimientoId: product.establecimientoId,
@@ -244,7 +244,7 @@ const updateProduct = async (req, res) => {
       fotos: [...remaining, ...files.map(toPublicPath)]
     };
 
-    // Un producto publicado no puede quedar incompleto por una edición
+    // A published product cannot be left incomplete by an edit
     if (product.estadoPublicacion === PUBLICATION_STATES.PUBLISHED) {
       for (const m of getMissingFieldsForPublish(nextState)) {
         if (!errors.some((e) => e.campo === m.campo)) {
@@ -274,7 +274,7 @@ const updateProduct = async (req, res) => {
 };
 
 // ---------------------------------------------------------------------------
-// Criterios 3, 4 y 5: publicar UN producto (sin usar IA).
+// Criteria 3, 4 and 5: publish ONE product (without using AI).
 // POST /api/catalog/productos/:id/publicar
 // ---------------------------------------------------------------------------
 const publishProduct = async (req, res) => {
@@ -294,7 +294,7 @@ const publishProduct = async (req, res) => {
       return res.status(200).json({ mensaje: 'Este producto ya estaba publicado.', producto: product });
     }
 
-    // Criterio 3: la información requerida debe estar completa
+    // Criterion 3: the required information must be complete
     const missing = getMissingFieldsForPublish(product);
     if (missing.length > 0) {
       return res.status(400).json({
@@ -306,7 +306,7 @@ const publishProduct = async (req, res) => {
     product.estadoPublicacion = PUBLICATION_STATES.PUBLISHED;
     await product.save();
 
-    // Criterio 5: mensaje de confirmación
+    // Criterion 5: confirmation message
     return res.status(200).json({ mensaje: 'Producto publicado correctamente', producto: product });
   } catch (error) {
     return handleError(res, error, 'publicar el producto');
@@ -314,9 +314,9 @@ const publishProduct = async (req, res) => {
 };
 
 // ---------------------------------------------------------------------------
-// Criterios 3, 4 y 5: publicar TODO el catálogo pendiente de un establecimiento.
+// Criteria 3, 4 and 5: publish ALL the pending catalog of an establishment.
 // POST /api/catalog/establecimientos/:establecimientoId/publicar
-// Todo o nada: si un producto está incompleto no se publica ninguno y se indica cuáles faltan.
+// All or nothing: if a product is incomplete none is published and the missing ones are reported.
 // ---------------------------------------------------------------------------
 const publishCatalog = async (req, res) => {
   try {
@@ -341,7 +341,7 @@ const publishCatalog = async (req, res) => {
       return res.status(400).json({ mensaje: 'No hay productos pendientes por publicar en este catálogo.' });
     }
 
-    // Criterio 3: validar antes de publicar
+    // Criterion 3: validate before publishing
     const incompletos = pending
       .map((p) => ({ id: p._id, nombre: p.nombre, errores: getMissingFieldsForPublish(p) }))
       .filter((p) => p.errores.length > 0);
@@ -358,7 +358,7 @@ const publishCatalog = async (req, res) => {
       { $set: { estadoPublicacion: PUBLICATION_STATES.PUBLISHED } }
     );
 
-    // Criterio 5: mensaje de confirmación
+    // Criterion 5: confirmation message
     return res.status(200).json({
       mensaje: 'Catálogo publicado correctamente en la mini-tienda',
       productosPublicados: result.modifiedCount ?? pending.length
@@ -369,9 +369,9 @@ const publishCatalog = async (req, res) => {
 };
 
 // ---------------------------------------------------------------------------
-// Criterio 6: mostrar los productos publicados en la mini-tienda.
+// Criterion 6: show the published products in the mini-store.
 // GET /api/catalog/publico/establecimientos/:establecimientoId/productos
-// PÚBLICO a propósito: el cliente no inicia sesión. Solo devuelve lo publicado y activo.
+// PUBLIC on purpose: the customer does not log in. Only returns what is published and active.
 // ---------------------------------------------------------------------------
 const listPublishedProducts = async (req, res) => {
   try {
@@ -392,7 +392,7 @@ const listPublishedProducts = async (req, res) => {
       filter.categoria = req.query.categoria.trim();
     }
 
-    // Solo los campos que el cliente necesita ver
+    // Only the fields the customer needs to see
     const productos = await Product.find(filter)
       .select('nombre descripcion categoria precio fotos')
       .sort({ nombre: 1 })

@@ -1,5 +1,5 @@
-// Valores permitidos y límites del catálogo (HU-11).
-// Coinciden con el $jsonSchema de la colección "productos".
+// Allowed values and catalog limits (HU-11).
+// They match the $jsonSchema of the 'productos' collection.
 
 const ORIGINS = Object.freeze({ MANUAL: 'manual', AI: 'ia' });
 
@@ -15,10 +15,10 @@ const LIMITS = Object.freeze({
   CATEGORY_MAX: 60,
   PRICE_MAX: 999999999,
   MAX_PHOTOS: 5,
-  MAX_PHOTO_BYTES: 5 * 1024 * 1024 // 5 MB por foto
+  MAX_PHOTO_BYTES: 5 * 1024 * 1024 // 5 MB per photo
 });
 
-// Si el negocio decide que la foto es opcional para publicar, cambiar a false
+// If the business decides a photo is optional to publish, change this to false
 const PHOTO_REQUIRED_TO_PUBLISH = true;
 
 const ALLOWED_IMAGE_TYPES = Object.freeze({
@@ -27,7 +27,7 @@ const ALLOWED_IMAGE_TYPES = Object.freeze({
   'image/webp': '.webp'
 });
 
-// Carpeta (relativa a backend/) y ruta pública donde quedan las fotos
+// Folder (relative to backend/) and public path where the photos are stored
 const UPLOAD_SUBDIR = 'uploads/productos';
 const PUBLIC_PHOTO_PREFIX = '/uploads/productos/';
 

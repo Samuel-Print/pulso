@@ -14,27 +14,27 @@ const {
 
 const router = express.Router();
 
-// El login pone en el JWT el claim "rol" en minúscula, por eso se usa verifyRole
-// (igual que las rutas /propios de establishments).
+// The login puts the "rol" claim in lowercase in the JWT, which is why verifyRole is used
+// (same as the /propios routes of establishments).
 const gestion = [verifyToken, verifyRole('vendedor', 'administrador')];
 
-// CLIENTE (público, sin login): productos publicados de la mini-tienda
+// CUSTOMER (public, no login): published products of the mini-store
 // GET /api/catalog/publico/establecimientos/:establecimientoId/productos
 router.get('/publico/establecimientos/:establecimientoId/productos', listPublishedProducts);
 
-// ADM-11 / VEN-12: registrar el catálogo manualmente (multipart/form-data con fotos)
+// ADM-11 / VEN-12: register the catalog manually (multipart/form-data with photos)
 // POST /api/catalog/productos
 router.post('/productos', ...gestion, uploadPhotos, createProduct);
 
-// Revisar el catálogo antes de publicar
+// Review the catalog before publishing
 // GET /api/catalog/productos?establecimientoId=...&estadoPublicacion=borrador
 router.get('/productos', ...gestion, listOwnProducts);
 router.get('/productos/:id', ...gestion, getOwnProduct);
 
-// Corregir un producto
+// Fix a product
 router.patch('/productos/:id', ...gestion, uploadPhotos, updateProduct);
 
-// Publicar un producto / todo el catálogo pendiente (sin IA)
+// Publish one product / the whole pending catalog (without AI)
 router.post('/productos/:id/publicar', ...gestion, publishProduct);
 router.post('/establecimientos/:establecimientoId/publicar', ...gestion, publishCatalog);
 

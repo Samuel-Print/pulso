@@ -9,13 +9,13 @@ const {
   PUBLIC_PHOTO_PREFIX
 } = require('./catalog.constants');
 
-// backend/uploads/productos (la carpeta uploads/ ya existe en el proyecto)
+// backend/uploads/productos (the uploads/ folder already exists in the project)
 const UPLOAD_DIR = path.join(__dirname, '..', '..', UPLOAD_SUBDIR);
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-  // Nombre aleatorio: nunca se usa el nombre que manda el cliente
+  // Random name: the name sent by the client is never used
   filename: (req, file, cb) => {
     const ext = ALLOWED_IMAGE_TYPES[file.mimetype];
     cb(null, `${crypto.randomUUID()}${ext}`);
@@ -35,8 +35,8 @@ const upload = multer({
   }
 });
 
-// Middleware: recibe hasta 5 fotos en el campo "fotos" y traduce los errores de multer
-// al mismo formato { mensaje, errores } que usa el resto de la API.
+// Middleware: receives up to 5 photos in the "fotos" field and translates multer errors
+// into the same { mensaje, errores } format used by the rest of the API.
 const uploadPhotos = (req, res, next) => {
   upload.array('fotos', LIMITS.MAX_PHOTOS)(req, res, (err) => {
     if (!err) return next();
@@ -55,11 +55,11 @@ const uploadPhotos = (req, res, next) => {
   });
 };
 
-// Ruta pública guardada en la base de datos para un archivo recién subido
+// Public path saved in the database for a newly uploaded file
 const toPublicPath = (file) => `${PUBLIC_PHOTO_PREFIX}${file.filename}`;
 
-// Borra del disco archivos que ya no sirven (validación fallida, foto eliminada, etc.).
-// Solo borra dentro de UPLOAD_DIR: una ruta manipulada no puede salir de esa carpeta.
+// Deletes from disk files that are no longer needed (failed validation, removed photo, etc.).
+// It only deletes inside UPLOAD_DIR: a manipulated path cannot escape that folder.
 const removeStoredFiles = async (publicPaths = []) => {
   await Promise.all(
     publicPaths.map(async (publicPath) => {
@@ -69,7 +69,7 @@ const removeStoredFiles = async (publicPaths = []) => {
       try {
         await fs.promises.unlink(full);
       } catch {
-        // si ya no existe, no pasa nada
+        // if it no longer exists, nothing happens
       }
     })
   );
