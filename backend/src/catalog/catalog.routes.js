@@ -3,6 +3,7 @@ const verifyToken = require('../shared/middlewares/verifyToken');
 const verifyRole = require('../shared/middlewares/verifyRole');
 const { uploadPhotos } = require('./catalog.upload');
 const {
+  listCategories,
   createProduct,
   listOwnProducts,
   getOwnProduct,
@@ -21,6 +22,10 @@ const gestion = [verifyToken, verifyRole('vendedor', 'administrador')];
 // CUSTOMER (public, no login): published products of the mini-store
 // GET /api/catalog/publico/establecimientos/:establecimientoId/productos
 router.get('/publico/establecimientos/:establecimientoId/productos', listPublishedProducts);
+
+// Active categories to fill the category selector of the product form
+// GET /api/catalog/categorias
+router.get('/categorias', ...gestion, listCategories);
 
 // ADM-11 / VEN-12: register the catalog manually (multipart/form-data with photos)
 // POST /api/catalog/productos

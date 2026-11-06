@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Product = require('./catalog.model');
 const Establishment = require('../establishments/establishment.model');
+const Category = require('../establishments/category.model');
 const { ORIGINS, PUBLICATION_STATES, LIMITS } = require('./catalog.constants');
 const {
   validateProductInput,
@@ -58,6 +59,25 @@ const parseList = (raw) => {
     return [raw];
   }
   return [];
+};
+
+// ---------------------------------------------------------------------------
+// Categories for the product form: the active ones of the "categorias" collection.
+// GET /api/catalog/categorias
+// The product saves the category NAME (the "categoria" field of "productos" is a string).
+// ---------------------------------------------------------------------------
+const listCategories = async (req, res) => {
+  try {
+    const categorias = await Category.find({ activa: true })
+      .select('nombre')
+      .sort({ nombre: 1 })
+      .collation({ locale: 'es', strength: 1 })
+      .lean();
+
+    return res.status(200).json({ categorias });
+  } catch (error) {
+    return handleError(res, error, 'consultar las categorías');
+  }
 };
 
 // ---------------------------------------------------------------------------
@@ -409,6 +429,7 @@ const listPublishedProducts = async (req, res) => {
 };
 
 module.exports = {
+  listCategories,
   createProduct,
   listOwnProducts,
   getOwnProduct,
