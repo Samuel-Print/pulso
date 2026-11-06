@@ -1,6 +1,6 @@
 import { CancelLink, ProductForm } from '../components/ProductForm';
 
-// Manual product registration (design only). Shown inside SellerLayout, which draws the sidebar.
+// Manual product registration. Shown inside SellerLayout, which draws the sidebar.
 // Route: /catalogo/manual
 export default function ManualProductPage() {
   return (
@@ -14,7 +14,7 @@ export default function ManualProductPage() {
             Agregar producto
           </h1>
           <p className="max-w-xl text-base text-mute">
-            Registra un producto o servicio sin usar la IA. Aparecerá en tu mini-tienda al guardarlo.
+            Registra un producto o servicio sin usar la IA. Se guarda como borrador y aparece en tu mini-tienda cuando lo publiques.
           </p>
         </div>
 

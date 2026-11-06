@@ -1,13 +1,17 @@
-// Categories shown in the manual product form.
-// TODO: replace with the real categories once the catalog backend exposes them
-export const PRODUCT_CATEGORIES = [
-  { value: 'panaderia', label: 'Panadería' },
-  { value: 'cafe', label: 'Café y bebidas' },
-  { value: 'comida', label: 'Comidas' },
-  { value: 'postres', label: 'Postres' },
-  { value: 'otros', label: 'Otros' },
-];
-
-// Limits of the product photo (only used to show the hint under the upload button)
+// Limits of the catalog. They match backend/src/catalog/catalog.constants.js
 export const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp';
 export const PHOTO_MAX_MB = 5;
+export const PHOTO_MAX_COUNT = 5;
+export const NAME_MIN = 2;
+export const NAME_MAX = 100;
+export const DESCRIPTION_MAX = 500;
+export const PRICE_MAX_DIGITS = 9;
+
+// Short names for the fields the backend reports as missing before publishing
+export const MISSING_FIELD_LABELS: Record<string, string> = {
+  nombre: 'nombre',
+  descripcion: 'descripción',
+  categoria: 'categoría',
+  precio: 'precio',
+  fotos: 'foto',
+};
