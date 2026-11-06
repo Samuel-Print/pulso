@@ -1,11 +1,10 @@
-// =====================================================
 // PULSO - Migración con TODOS los cambios pendientes
 //   1. Nueva colección "recuperaciones" (recuperación de contraseña) con 3 índices
 //   2. Colección "productos": nuevos campos "precio" y "fechaActualizacion"
 // No modifica "usuarios" ni ninguna otra colección.
 // Se puede ejecutar varias veces sin romper nada.
 // IMPORTANTE: ejecutar con un usuario administrador (collMod requiere permisos de admin).
-// =====================================================
+
 db = db.getSiblingDB("pulso");
 
 function crear(nombre, validator) {
@@ -18,7 +17,7 @@ function crear(nombre, validator) {
   }
 }
 
-// ---------- 1. RECUPERACIONES ----------
+//  1. RECUPERACIONES
 crear("recuperaciones", { $jsonSchema: {
   bsonType: "object",
   required: ["usuario", "codigoHash", "expiraEn"],
@@ -35,7 +34,7 @@ db.recuperaciones.createIndex({ expiraEn: 1 }, { expireAfterSeconds: 0, name: "t
 db.recuperaciones.createIndex({ usuario: 1 }, { unique: true, name: "unico_usuario" });
 db.recuperaciones.createIndex({ tokenHash: 1 }, { sparse: true, name: "tokenHash" });
 
-// ---------- 2. PRODUCTOS: precio y fechaActualizacion ----------
+//  2. PRODUCTOS: precio y fechaActualizacion 
 crear("productos", { $jsonSchema: {
   bsonType: "object",
   required: ["establecimientoId", "nombre", "origen", "estadoPublicacion", "activo"],
@@ -54,7 +53,7 @@ crear("productos", { $jsonSchema: {
   }
 }});
 
-// ---------- RESUMEN ----------
+//  RESUMEN 
 print("\nÍndices de recuperaciones:");
 db.recuperaciones.getIndexes().forEach(function (i) {
   print(" - " + i.name + " " + JSON.stringify(i.key) +

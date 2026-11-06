@@ -1,7 +1,5 @@
-// =====================================================
 // PULSO - Script de creación de la base de datos (MongoDB)
 // Ejecutar con mongosh. Se puede correr varias veces sin romper nada.
-// =====================================================
 db = db.getSiblingDB("pulso");
 
 const ESTADOS = ["normal", "parcial", "solo_domicilios", "cerrado_temporalmente", "en_recuperacion"];
@@ -17,7 +15,7 @@ function crear(nombre, validator) {
   }
 }
 
-// ---------- USUARIOS (RF-ADM/VEN-01..18, RS-01..07) ----------
+//USUARIOS (RF-ADM/VEN-01..18, RS-01..07) 
 crear("usuarios", { $jsonSchema: {
   bsonType: "object",
   required: ["nombreCompleto", "tipoDocumento", "numeroDocumento", "correo", "telefono",
@@ -41,7 +39,7 @@ crear("usuarios", { $jsonSchema: {
 db.usuarios.createIndex({ correo: 1 }, { unique: true });
 db.usuarios.createIndex({ tipoDocumento: 1, numeroDocumento: 1 }, { unique: true });
 
-// ---------- CATEGORIAS ----------
+//  CATEGORIAS 
 crear("categorias", { $jsonSchema: {
   bsonType: "object",
   required: ["nombre"],
@@ -53,7 +51,7 @@ crear("categorias", { $jsonSchema: {
 }});
 db.categorias.createIndex({ nombre: 1 }, { unique: true });
 
-// ---------- ESTABLECIMIENTOS (RF-xx-19..32, 44..77, RF-CLI-01..14) ----------
+//  ESTABLECIMIENTOS (RF-xx-19..32, 44..77, RF-CLI-01..14) 
 crear("establecimientos", { $jsonSchema: {
   bsonType: "object",
   required: ["propietarioId", "nombre", "descripcion", "categoriaId", "direccion", "barrioSector",
@@ -102,7 +100,7 @@ db.establecimientos.createIndex({ categoriaId: 1, zona: 1, estadoNegocio: 1, est
 db.establecimientos.createIndex({ ubicacion: "2dsphere" });
 db.establecimientos.createIndex({ propietarioId: 1 });
 
-// ---------- PRODUCTOS y SERVICIOS (RF-xx-33..43) ----------
+//  PRODUCTOS y SERVICIOS (RF-xx-33..43) 
 const esquemaCatalogo = { $jsonSchema: {
   bsonType: "object",
   required: ["establecimientoId", "nombre", "origen", "estadoPublicacion", "activo"],
@@ -134,7 +132,7 @@ crear("servicios", esquemaCatalogo);
   db[n].createIndex({ establecimientoId: 1, estadoPublicacion: 1 });
 });
 
-// ---------- ACTUALIZACIONES (historial del pulso) ----------
+//  ACTUALIZACIONES (historial del pulso) 
 crear("actualizaciones", { $jsonSchema: {
   bsonType: "object",
   required: ["establecimientoId", "estado", "fecha"],
@@ -149,7 +147,7 @@ crear("actualizaciones", { $jsonSchema: {
 }});
 db.actualizaciones.createIndex({ establecimientoId: 1, fecha: -1 });
 
-// ---------- PREGUNTAS FRECUENTES y AYUDAS ----------
+//  PREGUNTAS FRECUENTES y AYUDAS 
 crear("preguntasFrecuentes", { $jsonSchema: {
   bsonType: "object",
   required: ["pregunta", "respuesta", "categoria"],
@@ -166,7 +164,7 @@ crear("ayudas", { $jsonSchema: {
   }
 }});
 
-// ---------- RECUPERACIONES (recuperación de contraseña, RS-07) ----------
+//  RECUPERACIONES (recuperación de contraseña, RS-07) 
 // Los documentos los llena el backend; aquí solo se define la estructura y los índices.
 crear("recuperaciones", { $jsonSchema: {
   bsonType: "object",
@@ -187,7 +185,7 @@ db.recuperaciones.createIndex({ usuario: 1 }, { unique: true, name: "unico_usuar
 // 3. Búsqueda por token (solo documentos que lo tengan)
 db.recuperaciones.createIndex({ tokenHash: 1 }, { sparse: true, name: "tokenHash" });
 
-// ---------- DATOS INICIALES: categorías (solo si la colección está vacía) ----------
+//  DATOS INICIALES: categorías (solo si la colección está vacía) 
 if (db.categorias.countDocuments() === 0) {
   db.categorias.insertMany([
     { nombre: "Alimentos y bebidas", activa: true },
