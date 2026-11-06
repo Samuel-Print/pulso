@@ -146,7 +146,7 @@ function HeartbeatLine() {
 // Introduces PULSO and provides the main navigation actions.
 function Hero() {
   return (
-    <section className="bg-brand-night text-on-dark">
+    <section className="bg-brand-night text-on-dark italic">
       <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-6 pb-6 pt-8 md:px-14 lg:grid-cols-2 lg:pt-12">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-brand-line-dark px-3 py-1.5 font-mono text-xs tracking-widest text-soft">
@@ -242,7 +242,7 @@ function HowItWorks() {
   const selected: Status = 'domicilios';
 
   return (
-    <section id="como-funciona" className="bg-surface-paper">
+    <section id="como-funciona" className="bg-surface-paper italic">
       <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-14 md:py-24">
         <p className="font-mono text-xs tracking-widest text-mute">CÓMO FUNCIONA</p>
         <h2 className="mt-5 max-w-3xl font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-brand-ink md:text-6xl">
@@ -404,7 +404,7 @@ function PhoneMockup() {
 // Presents the benefits of PULSO for local merchants and links to registration.
 function ForMerchants() {
   return (
-    <section id="comerciantes" className="bg-brand-borgona text-white">
+    <section id="comerciantes" className="bg-brand-borgona text-white italic">
       <div className="mx-auto grid max-w-[1440px] items-center gap-14 px-6 py-20 md:px-14 md:py-24 lg:grid-cols-2">
         <div>
           <p className="font-mono text-xs tracking-widest text-white/75">PARA QUIEN VENDE</p>
@@ -456,7 +456,7 @@ const LIVE_BUSINESSES: {
 // Shows sample businesses and their latest reported operating statuses.
 function LiveNow() {
   return (
-    <section id="ahora-mismo" className="bg-brand-night text-on-dark">
+    <section id="ahora-mismo" className="bg-brand-night text-on-dark italic">
       <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-14 md:py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>

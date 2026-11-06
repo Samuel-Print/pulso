@@ -29,7 +29,7 @@ const defaultLinks: NavItem[] = [
 // Every prop is optional, so <Navbar /> works as is and can still be customized
 export function Navbar({ links = defaultLinks, loginTo = '/login', loginLabel = 'Ingresar' }: NavbarProps) {
   return (
-    <header className="bg-brand-night">
+    <header className="bg-brand-night italic">
       {/* Fixed height of 85px, content centered and limited to 1440px on very wide screens */}
       <nav
         aria-label="Navegación principal"
