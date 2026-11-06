@@ -16,7 +16,6 @@ const productSchema = new mongoose.Schema(
     categoria: { type: String, trim: true, maxlength: LIMITS.CATEGORY_MAX },
 
     precio: { type: Number, min: 0, max: LIMITS.PRICE_MAX },
-    creadoPor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
 
     // Rutas públicas de las fotos, ej. "/uploads/productos/abc123.jpg"
     fotos: { type: [String], default: [] },
@@ -29,10 +28,7 @@ const productSchema = new mongoose.Schema(
       default: PUBLICATION_STATES.DRAFT
     },
     // Los productos se desactivan, nunca se borran (RNF-13)
-    activo: { type: Boolean, required: true, default: true },
-
-    // Se llena al publicar (criterio 4)
-    fechaPublicacion: { type: Date }
+    activo: { type: Boolean, required: true, default: true }
   },
   {
     collection: 'productos',

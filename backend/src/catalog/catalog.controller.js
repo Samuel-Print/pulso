@@ -110,8 +110,7 @@ const createProduct = async (req, res) => {
       fotos: files.map(toPublicPath),
       origen: ORIGINS.MANUAL,
       estadoPublicacion: PUBLICATION_STATES.DRAFT,
-      activo: true,
-      creadoPor: userId
+      activo: true
     });
 
     return res.status(201).json({
@@ -305,7 +304,6 @@ const publishProduct = async (req, res) => {
     }
 
     product.estadoPublicacion = PUBLICATION_STATES.PUBLISHED;
-    product.fechaPublicacion = new Date();
     await product.save();
 
     // Criterio 5: mensaje de confirmación
@@ -357,7 +355,7 @@ const publishCatalog = async (req, res) => {
 
     const result = await Product.updateMany(
       { _id: { $in: pending.map((p) => p._id) } },
-      { $set: { estadoPublicacion: PUBLICATION_STATES.PUBLISHED, fechaPublicacion: new Date() } }
+      { $set: { estadoPublicacion: PUBLICATION_STATES.PUBLISHED } }
     );
 
     // Criterio 5: mensaje de confirmación
