@@ -11,12 +11,17 @@ const {
   updateEstablishment
 } = require('./establishment.controller');
 const mapRoutes = require('./map/map.routes');
+const searchRoutes = require('./search/search.routes');
 
 const router = express.Router();
 
 // CLI-06: map of establishments. Public on purpose: the citizen does not need to log in.
 // GET /api/establishments/map and GET /api/establishments/map/:id
 router.use('/map', mapRoutes);
+
+// ADM-20, VEN-21 and CLI-03: search establishments by name or related information. Public.
+// GET /api/establishments/search?q=texto
+router.use('/search', searchRoutes);
 
 // HU-06: register an establishment (Admin and Seller).
 // First the JWT is verified (RS-01/RS-06), then the role (RS-04/RS-08).
