@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import RegisterEstablishmentPage from "../../establishments/pages/RegisterEstablishmentPage";
 import LandingPage from "../../pages/LandingPage";
 import MyAccountPage from "../../account/pages/MyAccountPage";
@@ -6,6 +6,13 @@ import LoginPage  from '../../auth/pages/LoginPage';
 import RecoverPasswordPage from '../../auth/pages/RecoverPasswordPage';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { SellerLayout } from '../layouts/SellerLayout';
+import { AdminLayout } from '../layouts/AdminLayout';
+import StatisticsPage from '../../statistics/pages/StatisticsPage';
+import { lazy, Suspense } from 'react';
+
+// Preview of the statistics screen with sample figures. The condition is resolved at build time,
+// so the preview code is left out of the production bundle
+const StatisticsPreview = import.meta.env.DEV ? lazy(() => import('../../statistics/dev/StatisticsPreview')) : null;
 import DiscoverPage from '../../map/pages/DiscoverPage';
 
 // Temporary screen for seller pages that are not built yet.
@@ -46,6 +53,33 @@ export default function AppRoutes() {
         <Route path="/explorar" element={<Pendiente nombre="Explorar negocios" />} />
         <Route path="/mi-cuenta" element={<MyAccountPage />} />
         <Route path="/ayuda" element={<Pendiente nombre="Ayuda" />} />
+      </Route>
+
+      {StatisticsPreview && (
+        <Route
+          path="/dev/estadisticas"
+          element={
+            <Suspense fallback={null}>
+              <StatisticsPreview />
+            </Suspense>
+          }
+        />
+      )}
+
+      {/* Administrator area: AdminSidebar. Only reachable with an administrator session */}
+      <Route path="/admin" element={<AdminLayout />}>
+        {/* Entering /admin lands on the statistics */}
+        <Route index element={<Navigate to="estadisticas" replace />} />
+        <Route path="estadisticas" element={<StatisticsPage />} />
+
+        {/* Sidebar sections (same paths as NAV_ITEMS in AdminSidebar.tsx) */}
+        <Route path="cuentas" element={<Pendiente nombre="Cuentas" />} />
+        <Route path="negocios" element={<Pendiente nombre="Negocios" />} />
+        <Route path="mis-negocios" element={<Pendiente nombre="Mis negocios" />} />
+        <Route path="catalogo" element={<Pendiente nombre="Catálogo con IA" />} />
+        <Route path="canales-de-venta" element={<Pendiente nombre="Canales de venta" />} />
+        <Route path="mi-cuenta" element={<MyAccountPage />} />
+        <Route path="ayuda" element={<Pendiente nombre="Ayuda" />} />
       </Route>
     </Routes>
   );
