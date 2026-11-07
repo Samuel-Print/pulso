@@ -74,4 +74,7 @@ app.use('/api/legal', require('./legal/legal.routes'));
 // Paths to disable and enable administrator accounts
 app.use('/api/users', require('./users/account.status.routes'));
 
+// Statistics of the registered establishments (administrator only)
+app.use('/api/statistics', require('./statistics/statistics.routes'));
+
 module.exports = app;
