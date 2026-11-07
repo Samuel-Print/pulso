@@ -8,11 +8,6 @@ import { PublicLayout } from '../layouts/PublicLayout';
 import { SellerLayout } from '../layouts/SellerLayout';
 import { AdminLayout } from '../layouts/AdminLayout';
 import StatisticsPage from '../../statistics/pages/StatisticsPage';
-import { lazy, Suspense } from 'react';
-
-// Preview of the statistics screen with sample figures. The condition is resolved at build time,
-// so the preview code is left out of the production bundle
-const StatisticsPreview = import.meta.env.DEV ? lazy(() => import('../../statistics/dev/StatisticsPreview')) : null;
 import DiscoverPage from '../../map/pages/DiscoverPage';
 
 // Temporary screen for seller pages that are not built yet.
@@ -54,17 +49,6 @@ export default function AppRoutes() {
         <Route path="/mi-cuenta" element={<MyAccountPage />} />
         <Route path="/ayuda" element={<Pendiente nombre="Ayuda" />} />
       </Route>
-
-      {StatisticsPreview && (
-        <Route
-          path="/dev/estadisticas"
-          element={
-            <Suspense fallback={null}>
-              <StatisticsPreview />
-            </Suspense>
-          }
-        />
-      )}
 
       {/* Administrator area: AdminSidebar. Only reachable with an administrator session */}
       <Route path="/admin" element={<AdminLayout />}>
