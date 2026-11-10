@@ -54,6 +54,8 @@ const establishmentRoutes = require('./establishments/establishment.routes');
 app.use('/api/establishments', establishmentRoutes);
 // Previous path used by ADM-18 (/api/establecimientos/propios), kept so existing callers do not break
 app.use('/api/establecimientos', establishmentRoutes);
+// Disable and enable establishments (vendor and administrator)
+app.use('/api/establishments', require('./establishments/establishment.status.routes'));
 
 // HU-11 (ADM-11 / VEN-12): manual catalog. Photos of the products are served from /uploads
 app.use(
