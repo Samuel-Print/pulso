@@ -166,7 +166,7 @@ function Hero() {
           </p>
 
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/negocios" className={buttonClasses({ variant: 'accent', size: 'lg' })}>
+            <Link to="/descubrir" className={buttonClasses({ variant: 'accent', size: 'lg' })}>
               Ver qué está abierto hoy
               <span aria-hidden="true">→</span>
             </Link>
@@ -466,7 +466,7 @@ function LiveNow() {
             </h2>
           </div>
 
-          <Link to="/negocios" className={buttonClasses({ variant: 'outlineDark', size: 'lg' })}>
+          <Link to="/descubrir" className={buttonClasses({ variant: 'outlineDark', size: 'lg' })}>
             Ver todos los negocios
             <span aria-hidden="true">→</span>
           </Link>

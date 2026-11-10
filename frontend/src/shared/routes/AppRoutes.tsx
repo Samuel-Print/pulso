@@ -7,6 +7,8 @@ import RecoverPasswordPage from '../../auth/pages/RecoverPasswordPage';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { SellerLayout } from '../layouts/SellerLayout';
 import DiscoverPage from '../../map/pages/DiscoverPage';
+import ManualProductPage from "../../catalog/pages/ManualProductPage";
+import EditProductPage from "../../catalog/pages/EditProductPage";
 import LegalPage from '../../legal/pages/LegalPage';
 
 // Temporary screen for seller pages that are not built yet.
@@ -48,6 +50,8 @@ export default function AppRoutes() {
         <Route path="/mi-pulso" element={<Pendiente nombre="Mi pulso" />} />
         <Route path="/mis-negocios" element={<Pendiente nombre="Mis negocios" />} />
         <Route path="/catalogo" element={<Pendiente nombre="Catálogo con IA" />} />
+        <Route path="/catalogo/manual" element={<ManualProductPage />} />
+        <Route path="/catalogo/:id/editar" element={<EditProductPage />} />
         <Route path="/canales-de-venta" element={<Pendiente nombre="Canales de venta" />} />
         <Route path="/explorar" element={<Pendiente nombre="Explorar negocios" />} />
         <Route path="/mi-cuenta" element={<MyAccountPage />} />
