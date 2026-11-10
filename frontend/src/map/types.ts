@@ -22,6 +22,7 @@ export interface MapEstablishment {
   horario: string;
   telefono: string;
   // Full links (already checked as http/https) of the channels the business has linked
+  whatsappUrl?: string;
   instagramUrl?: string;
   rappiUrl?: string;
   webUrl?: string;

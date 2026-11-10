@@ -20,6 +20,15 @@ export type SalesChannelType =
   | 'web'
   | 'rappi';
 
+// One linked sales channel as the API stores it (canalesVenta of the establishment)
+export interface SalesChannel {
+  tipo: SalesChannelType;
+  // Empty for in-person sales and for channels registered without a link
+  enlace: string;
+  // A paused channel keeps its link but is hidden from the citizens
+  activo: boolean;
+}
+
 export interface SocialNetworkInput {
   red: string;
   enlace: string;
