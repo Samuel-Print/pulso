@@ -9,6 +9,7 @@ import { SellerLayout } from '../layouts/SellerLayout';
 import DiscoverPage from '../../map/pages/DiscoverPage';
 import ManualProductPage from "../../catalog/pages/ManualProductPage";
 import EditProductPage from "../../catalog/pages/EditProductPage";
+import LegalPage from '../../legal/pages/LegalPage';
 
 // Temporary screen for seller pages that are not built yet.
 // TODO: replace each <Pendiente /> with the real page component
@@ -33,6 +34,11 @@ export default function AppRoutes() {
       <Route element={<PublicLayout />}>
         {/* Home page */}
         <Route path="/" element={<LandingPage />} />
+
+        {/* Legal documents */}
+        <Route path="/terminos" element={<LegalPage section="terminos" />} />
+        <Route path="/privacidad" element={<LegalPage section="privacidad" />} />
+
       </Route>
 
       {/* Seller area: SellerSidebar. Only reachable with a seller session */}

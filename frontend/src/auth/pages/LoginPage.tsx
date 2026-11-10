@@ -4,7 +4,8 @@ import type { FormEvent, ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Select } from '../../shared/components';
 import AuthLayout from '../components/AuthLayout';
-import { ApiError, login as loginRequest } from '../services/authApi';
+import { ApiError, login as loginRequest, register as registerRequest } from '../services/authApi';
+import { DOCUMENTO_REGEX, TELEFONO_REGEX } from '../utils/validation';
 import { saveSession } from '../services/authStorage';
 import { tieneAccesoAlPanel } from '../utils/roles';
 
@@ -49,6 +50,16 @@ const inputBase =
   'h-11 w-full rounded-xl border border-line-border bg-surface-white px-4 text-base text-body placeholder:text-placeholder focus:border-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-ink/15 lg:h-12.5';
 const linkClass = 'font-medium text-brand-ink underline underline-offset-2 hover:text-brand-borgona';
 
+// Error message shown under a field (same wine color as the shared Input component)
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="mt-1.5 text-sm text-brand-borgona">
+      {message}
+    </p>
+  );
+}
+
 // Checkbox from the design: dark box with a pink check mark.
 // The native input is hidden with "appearance-none" and the check is an SVG shown through "peer-checked"
 function Checkbox({
@@ -91,6 +102,7 @@ export default function LoginPage() {
   // ---------- State ----------
   const [tab, setTab] = useState<Tab>('login'); // Which view is visible
   const [form, setForm] = useState(emptyForm); // Values typed in the form
+  const [errores, setErrores] = useState<Record<string, string>>({}); // Errors sent by the backend, per field
   const [aceptaTerminos, setAceptaTerminos] = useState(false); // Accepted terms and conditions
   const [aceptaDatos, setAceptaDatos] = useState(false); // Authorized personal data processing
   const [mantener, setMantener] = useState(false); // "Keep me signed in" checkbox
@@ -98,8 +110,11 @@ export default function LoginPage() {
   const [cargando, setCargando] = useState(false); // True while a request is in progress
 
   // Returns an onChange handler that updates one field of the form
-  const set = (campo: keyof typeof emptyForm) => (e: { target: { value: string } }) =>
-    setForm((f) => ({ ...f, [campo]: e.target.value }));
+const set = (campo: keyof typeof emptyForm) => (e: { target: { value: string } }) => {
+  setForm((f) => ({ ...f, [campo]: e.target.value }));
+  // The person is fixing this field, so the backend error about it no longer applies
+  setErrores((prev) => ({ ...prev, [campo]: '' }));
+};
 
   // ---------- Password validation ----------
   // Evaluates every rule each time the password changes (memoized to avoid useless recalculations)
@@ -114,9 +129,9 @@ export default function LoginPage() {
   // The register button is enabled only when every field is valid and both checkboxes are checked
   const registroCompleto =
     form.nombreCompleto.trim() !== '' &&
-    form.numeroDocumento.trim() !== '' &&
+    DOCUMENTO_REGEX.test(form.numeroDocumento.trim()) &&
     EMAIL_REGEX.test(form.correo.trim()) &&
-    form.telefono.trim() !== '' &&
+    TELEFONO_REGEX.test(form.telefono.trim()) &&
     passwordValida &&
     aceptaTerminos &&
     aceptaDatos;
@@ -125,6 +140,23 @@ export default function LoginPage() {
   const loginCompleto = EMAIL_REGEX.test(form.correo.trim()) && form.contrasena !== '';
 
   const esRegistro = tab === 'register';
+
+  // Live hints while typing (register only) and errors sent by the backend (the backend wins)
+const errorLocal: Record<string, string> = {
+  numeroDocumento:
+    form.numeroDocumento.trim() !== '' && !DOCUMENTO_REGEX.test(form.numeroDocumento.trim())
+      ? 'Solo números, entre 5 y 15 dígitos'
+      : '',
+  telefono:
+    form.telefono.trim() !== '' && !TELEFONO_REGEX.test(form.telefono.trim())
+      ? 'Solo números, entre 7 y 15 dígitos'
+      : '',
+  correo:
+    form.correo.trim() !== '' && !EMAIL_REGEX.test(form.correo.trim())
+      ? 'Escribe un correo válido, por ejemplo nombre@correo.com'
+      : '',
+};
+const errorDe = (campo: string) => errores[campo] || (esRegistro ? errorLocal[campo] : '') || '';
 
   // Switches between sign in and create account, closing any toast that was open
   const cambiarTab = (t: Tab) => {
@@ -136,15 +168,42 @@ export default function LoginPage() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    // Register is still simulated until its endpoint exists in the backend
-    if (esRegistro) {
-      setCargando(true);
-      setTimeout(() => {
-        setCargando(false);
-        toast.info('Cuenta simulada (sin conexión al backend)');
-      }, 600);
-      return;
+    // Register: call the backend. The role is not sent; the backend always creates a seller
+if (esRegistro) {
+  setCargando(true);
+  setErrores({});
+  try {
+    const data = await registerRequest({
+      nombreCompleto: form.nombreCompleto.trim(),
+      tipoDocumento: form.tipoDocumento,
+      numeroDocumento: form.numeroDocumento.trim(),
+      correo: form.correo.trim(),
+      telefono: form.telefono.trim(),
+      contrasena: form.contrasena,
+      aceptoTerminos: aceptaTerminos,
+      autorizoTratamientoDatos: aceptaDatos,
+    });
+
+    toast.success(data.mensaje);
+    // Account created: go to sign in with the email already typed.
+    // setTab (not cambiarTab) so the success toast is not dismissed
+    setForm({ ...emptyForm, correo: form.correo.trim() });
+    setAceptaTerminos(false);
+    setAceptaDatos(false);
+    setTab('login');
+  } catch (err) {
+    if (err instanceof ApiError) {
+      // 400 brings errors per field; 409 means the email or the document already exist
+      if (err.errores) setErrores(err.errores);
+      toast.error(err.message);
+    } else {
+      toast.error('Ocurrió un error inesperado');
     }
+  } finally {
+    setCargando(false);
+  }
+  return;
+}
 
     // Login: call the backend
     setCargando(true);
@@ -224,6 +283,7 @@ export default function LoginPage() {
             <label className="block">
               <span className={labelText}>Nombre completo</span>
               <input className={inputBase} value={form.nombreCompleto} onChange={set('nombreCompleto')} autoComplete="name" />
+              <FieldError message={errorDe('nombreCompleto')} />
             </label>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:gap-3.5">
@@ -237,6 +297,7 @@ export default function LoginPage() {
                 <span className={labelText}>Número de documento</span>
                 {/* inputMode="numeric" opens the numeric keyboard on phones */}
                 <input className={inputBase} value={form.numeroDocumento} onChange={set('numeroDocumento')} inputMode="numeric" />
+                <FieldError message={errorDe('numeroDocumento')} />
               </label>
             </div>
           </>
@@ -254,11 +315,13 @@ export default function LoginPage() {
               autoComplete="email"
               placeholder={esRegistro ? undefined : 'tucorreo@ejemplo.com'}
             />
+            <FieldError message={errorDe('correo')} />
           </label>
           {esRegistro && (
             <label className="block">
               <span className={labelText}>Número de teléfono</span>
               <input className={inputBase} type="tel" value={form.telefono} onChange={set('telefono')} autoComplete="tel" />
+              <FieldError message={errorDe('telefono')} />
             </label>
           )}
         </div>
@@ -276,6 +339,7 @@ export default function LoginPage() {
               autoComplete={esRegistro ? 'new-password' : 'current-password'}
               placeholder={esRegistro ? '••••••••••' : 'Tu contraseña'}
             />
+            <FieldError message={errorDe('contrasena')} />
             <button
               type="button"
               onClick={() => setVerPass((v) => !v)}
@@ -391,7 +455,7 @@ export default function LoginPage() {
               <span className="lg:hidden">Crear cuenta</span>
               {/* On desktop the label explains what is missing while the form is incomplete */}
               <span className="hidden lg:inline">
-                {registroCompleto ? 'Crear cuenta' : 'Completa la contraseña y acepta los términos'}
+                {registroCompleto ? 'Crear cuenta' : 'Completa los datos y acepta los términos'}
               </span>
             </>
           ) : (
