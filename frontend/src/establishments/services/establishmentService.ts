@@ -5,7 +5,7 @@ import type {
   CreateEstablishmentResponse
 } from '../types';
 
-const ESTABLISHMENTS_URL = '/api/establishments';
+const ESTABLISHMENTS_URL = '/establishments';
 
 // Sends the registration of a new establishment. The owner is taken from the token on the server.
 export async function createEstablishment(
