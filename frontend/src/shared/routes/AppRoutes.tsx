@@ -9,6 +9,7 @@ import { SellerLayout } from '../layouts/SellerLayout';
 import DiscoverPage from '../../map/pages/DiscoverPage';
 import ManualProductPage from "../../catalog/pages/ManualProductPage";
 import EditProductPage from "../../catalog/pages/EditProductPage";
+import CatalogPage from "../../catalog/pages/CatalogPage";
 import LegalPage from '../../legal/pages/LegalPage';
 
 // Temporary screen for seller pages that are not built yet.
@@ -49,7 +50,7 @@ export default function AppRoutes() {
         {/* Sidebar sections (same paths as NAV_ITEMS in Sellersidebar.tsx) */}
         <Route path="/mi-pulso" element={<Pendiente nombre="Mi pulso" />} />
         <Route path="/mis-negocios" element={<Pendiente nombre="Mis negocios" />} />
-        <Route path="/catalogo" element={<Pendiente nombre="Catálogo con IA" />} />
+        <Route path="/catalogo" element={<CatalogPage />} />
         <Route path="/catalogo/manual" element={<ManualProductPage />} />
         <Route path="/catalogo/:id/editar" element={<EditProductPage />} />
         <Route path="/canales-de-venta" element={<Pendiente nombre="Canales de venta" />} />

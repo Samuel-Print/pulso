@@ -28,3 +28,8 @@ export function describeMissing(missing: MissingField[]): string {
 export function priceToDigits(price: number | undefined): string {
   return typeof price === 'number' && price > 0 ? String(Math.round(price)) : '';
 }
+
+// Lowercase text without accents, so that "cafe" finds "Café de origen"
+export function normalizeText(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
