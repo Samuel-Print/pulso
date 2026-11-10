@@ -41,6 +41,8 @@ const isHost = (url, hosts) =>
 const CHANNEL_FORMATS = Object.freeze({
   domicilios: {
     hint: 'el enlace de tu tienda en la plataforma de domicilios, por ejemplo https://pedidos.mitienda.com',
+    // Own delivery works by phone (the public detail uses the business phone), so the link is optional
+    optionalLink: true,
     check: () => true
   },
   whatsapp: {
@@ -87,7 +89,7 @@ const validateChannelLink = (tipo, rawLink, { requireLink }) => {
   const enlace = typeof rawLink === 'string' ? rawLink.trim() : '';
 
   if (!enlace) {
-    return requireLink
+    return requireLink && !format.optionalLink
       ? { mensaje: `Debes ingresar el enlace del canal "${tipo}": ${format.hint}.` }
       : { enlace: '' };
   }
@@ -424,7 +426,16 @@ const validateSalesChannels = (body) => {
       return;
     }
 
-    data.canalesVenta.push({ tipo, enlace: result.enlace, activo: true });
+    // Each channel can be paused without losing its link. If "activo" is not sent, it stays active.
+    if (item.activo !== undefined && typeof item.activo !== 'boolean') {
+      errors.push({
+        campo: `canalesVenta[${index}].activo`,
+        mensaje: `El estado del canal \"${tipo}\" debe ser verdadero o falso.`
+      });
+      return;
+    }
+
+    data.canalesVenta.push({ tipo, enlace: result.enlace, activo: item.activo ?? true });
   });
 
   // Never save a partial list if any item failed validation.
