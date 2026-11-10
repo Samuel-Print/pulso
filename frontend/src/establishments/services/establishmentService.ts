@@ -1,8 +1,12 @@
 import { api } from '../../shared/services/api';
 import type {
   Category,
+  OwnBusiness,
+  OwnBusinessDetail,
   CreateEstablishmentPayload,
-  CreateEstablishmentResponse
+  CreateEstablishmentResponse,
+  SalesChannelType,
+  SocialNetworkInput
 } from '../types';
 
 const ESTABLISHMENTS_URL = '/establishments';
@@ -34,4 +38,51 @@ export async function getCategories(): Promise<Category[]> {
     const id = item._id ?? item.id;
     return id && item.nombre ? [{ id, nombre: item.nombre }] : [];
   });
+}
+
+interface RawOwnBusiness extends Omit<OwnBusiness, 'categoria' | 'activo'> {
+  categoriaId?: { nombre?: string } | string | null;
+  activo?: boolean;
+}
+
+// All the businesses of the signed-in user, enabled and disabled (GET /establishments/propios).
+// The category arrives populated as { _id, nombre }
+export async function listOwnBusinesses(): Promise<OwnBusiness[]> {
+  const { data } = await api.get<{ establecimientos?: RawOwnBusiness[] }>(`${ESTABLISHMENTS_URL}/propios`);
+
+  return (data.establecimientos ?? []).map(({ categoriaId, activo, ...rest }) => ({
+    ...rest,
+    categoria: typeof categoriaId === 'object' && categoriaId ? (categoriaId.nombre ?? '') : '',
+    activo: activo !== false
+  }));
+}
+
+// Disables or enables a business. Nothing is deleted: only the "activo" flag changes
+export async function setBusinessEnabled(id: string, enabled: boolean): Promise<void> {
+  await api.patch(`${ESTABLISHMENTS_URL}/${id}/${enabled ? 'habilitar' : 'deshabilitar'}`);
+}
+
+interface RawOwnBusinessDetail extends Omit<OwnBusinessDetail, 'categoria' | 'ubicacion' | 'canalesVenta' | 'redesSociales' | 'activo'> {
+  categoriaId?: { nombre?: string } | string | null;
+  // GeoJSON: MongoDB stores [longitude, latitude]
+  ubicacion?: { coordinates?: number[] } | null;
+  canalesVenta?: { tipo: SalesChannelType; enlace?: string; activo?: boolean }[];
+  redesSociales?: SocialNetworkInput[];
+  activo?: boolean;
+}
+
+// The full record of one of the user's businesses, enabled or disabled (GET /establishments/propios/:id)
+export async function getOwnBusiness(id: string): Promise<OwnBusinessDetail> {
+  const { data } = await api.get<{ establecimiento: RawOwnBusinessDetail }>(`${ESTABLISHMENTS_URL}/propios/${id}`);
+  const { categoriaId, ubicacion, canalesVenta, redesSociales, activo, ...rest } = data.establecimiento;
+  const [lng, lat] = ubicacion?.coordinates ?? [];
+
+  return {
+    ...rest,
+    categoria: typeof categoriaId === 'object' && categoriaId ? (categoriaId.nombre ?? '') : '',
+    ubicacion: typeof lat === 'number' && typeof lng === 'number' ? { lat, lng } : undefined,
+    canalesVenta: (canalesVenta ?? []).map((c) => ({ tipo: c.tipo, enlace: c.enlace ?? '', activo: c.activo !== false })),
+    redesSociales: redesSociales ?? [],
+    activo: activo !== false
+  };
 }

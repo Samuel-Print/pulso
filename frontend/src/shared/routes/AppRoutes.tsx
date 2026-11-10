@@ -12,6 +12,8 @@ import EditProductPage from "../../catalog/pages/EditProductPage";
 import CatalogPage from "../../catalog/pages/CatalogPage";
 import ReviewDraftPage from "../../catalog/pages/ReviewDraftPage";
 import SalesChannelsPage from "../../establishments/pages/SalesChannelsPage";
+import MyBusinessesPage from "../../establishments/pages/MyBusinessesPage";
+import BusinessDetailPage from "../../establishments/pages/BusinessDetailPage";
 import LegalPage from '../../legal/pages/LegalPage';
 
 // Temporary screen for seller pages that are not built yet.
@@ -51,7 +53,10 @@ export default function AppRoutes() {
 
         {/* Sidebar sections (same paths as NAV_ITEMS in Sellersidebar.tsx) */}
         <Route path="/mi-pulso" element={<Pendiente nombre="Mi pulso" />} />
-        <Route path="/mis-negocios" element={<Pendiente nombre="Mis negocios" />} />
+        <Route path="/mis-negocios" element={<MyBusinessesPage />} />
+        <Route path="/mis-negocios/:id" element={<BusinessDetailPage />} />
+        {/* TODO: edit page (the API already has PATCH /establishments/propios/:id) */}
+        <Route path="/mis-negocios/:id/editar" element={<Pendiente nombre="Editar negocio" />} />
         <Route path="/catalogo" element={<CatalogPage />} />
         <Route path="/catalogo/manual" element={<ManualProductPage />} />
         <Route path="/catalogo/borrador" element={<ReviewDraftPage />} />

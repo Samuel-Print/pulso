@@ -57,6 +57,47 @@ export interface EstablishmentFormValues extends Record<TextFieldName, string> {
 // Error messages keyed by field name
 export type FormErrors = Record<string, string>;
 
+// One row of "Mis negocios" (GET /establishments/propios). Disabled businesses are included
+export interface OwnBusiness {
+  _id: string;
+  nombre: string;
+  // Name of the category ('' when it has none)
+  categoria: string;
+  zona: Zone;
+  estadoAtencion: AttentionStatus;
+  estadoNegocio: BusinessStatus;
+  // false = disabled: hidden from the map and the citizen listing, but never deleted
+  activo: boolean;
+}
+
+// Everything the API stores about one of the user's businesses (GET /establishments/propios/:id)
+export interface OwnBusinessDetail {
+  _id: string;
+  nombre: string;
+  descripcion: string;
+  // Name of the category ('' when it has none)
+  categoria: string;
+  // Optional tax id
+  nit?: string;
+  direccion: string;
+  barrioSector: string;
+  zona: Zone;
+  telefono: string;
+  correo: string;
+  horario: string;
+  redesSociales: SocialNetworkInput[];
+  estadoAtencion: AttentionStatus;
+  estadoNegocio: BusinessStatus;
+  // ISO dates. "ultimaActualizacionPulso" is when the business status was last updated
+  ultimaActualizacionPulso?: string;
+  // Position on the map, when the business has one
+  ubicacion?: { lat: number; lng: number };
+  canalesVenta: SalesChannel[];
+  activo: boolean;
+  fechaCreacion?: string;
+  fechaActualizacion?: string;
+}
+
 export interface Category {
   id: string;
   nombre: string;
