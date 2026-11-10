@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { api } from '../../shared/services/api';
+import type { BusinessStatus } from '../../establishments/types';
 import type {
   CreateProductInput,
   GetProductResponse,
@@ -32,6 +33,7 @@ function toFormData(fields: Record<string, string | undefined>, files: File[] = 
 interface RawEstablishment {
   _id: string;
   nombre: string;
+  estadoNegocio: BusinessStatus;
   activo?: boolean;
 }
 
@@ -43,7 +45,7 @@ export async function getOwnEstablishments(): Promise<OwnEstablishment[]> {
   // The backend only accepts products for active establishments
   return (data.establecimientos ?? [])
     .filter((item) => item.activo !== false)
-    .map(({ _id, nombre }) => ({ _id, nombre }));
+    .map(({ _id, nombre, estadoNegocio }) => ({ _id, nombre, estadoNegocio }));
 }
 
 // Active categories of the "categorias" collection, for the category selector.

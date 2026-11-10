@@ -1,5 +1,6 @@
 import { useOutletContext } from 'react-router-dom';
 import type { Usuario } from '../../auth/services/authApi';
+import type { OwnEstablishment } from '../../catalog/types';
 
 // What SellerLayout shares with every page drawn inside it
 export interface PanelContext {
@@ -7,6 +8,14 @@ export interface PanelContext {
   usuario: Usuario;
   // Updates the stored user and the sidebar (e.g. after changing the name)
   actualizarUsuario: (cambios: Partial<Usuario>) => void;
+  // Active businesses of the seller (GET /establishments/propios)
+  negocios: OwnEstablishment[];
+  // Business selected in the sidebar ('' while there is none)
+  negocioActivoId: string;
+  cargandoNegocios: boolean;
+  errorNegocios: string | null;
+  // Asks the API again for the businesses (e.g. after registering a new one)
+  recargarNegocios: () => void;
 }
 
 // Hook for the pages of the panel: const { usuario, actualizarUsuario } = usePanel();

@@ -1,6 +1,8 @@
 // Shapes of the catalog API (backend/src/catalog). Field names are in Spanish on purpose:
 // they mirror the "productos" collection and the JSON the backend sends.
 
+import type { BusinessStatus } from '../establishments/types';
+
 export type PublicationState = 'borrador' | 'aprobado' | 'publicado';
 
 // What the backend says is still missing before a product can be published
@@ -37,6 +39,8 @@ export type PublicProduct = Pick<Product, '_id' | 'nombre' | 'descripcion' | 'ca
 export interface OwnEstablishment {
   _id: string;
   nombre: string;
+  // Status of the business (the "pulso"), shown as a dot in the sidebar
+  estadoNegocio: BusinessStatus;
 }
 
 // Fields of the create form. "precio" is the digits typed by the user ("" = not set)
