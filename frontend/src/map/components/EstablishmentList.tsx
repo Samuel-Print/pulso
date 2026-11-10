@@ -26,6 +26,8 @@ interface EstablishmentListProps {
   loading: boolean;
   errorMessage: string | null;
   onRetry: () => void;
+    // Message when the search ran in the backend and nothing matched (criterion 6)
+  searchMessage?: string | null;
   className?: string;
 }
 
@@ -51,6 +53,7 @@ export function EstablishmentList({
   loading,
   errorMessage,
   onRetry,
+  searchMessage,
   className
 }: EstablishmentListProps) {
   return (
@@ -95,6 +98,17 @@ export function EstablishmentList({
               className="rounded-full border border-line-border px-4 py-2 text-sm font-semibold text-brand-ink transition-colors hover:bg-surface-chip"
             >
               Intentar de nuevo
+            </button>
+          </div>
+                  ) : searchMessage ? (
+          <div role="status" className="flex flex-col items-start gap-3 px-2 py-8">
+            <p className="text-sm text-body-2">{searchMessage}</p>
+            <button
+              type="button"
+              onClick={onClearFilters}
+              className="rounded-full border border-line-border px-4 py-2 text-sm font-semibold text-brand-ink transition-colors hover:bg-surface-chip"
+            >
+              Quitar búsqueda
             </button>
           </div>
         ) : total === 0 ? (
