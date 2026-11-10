@@ -11,6 +11,7 @@ const {
   updateEstablishment
 } = require('./establishment.controller');
 const mapRoutes = require('./map/map.routes');
+const { filtrarEstablecimientos } = require('./filter/filter.controller');
 
 const router = express.Router();
 
@@ -52,5 +53,13 @@ router.get('/propios/:id', verifyToken, rolesGestion, verEstablecimientoPropio);
 // PATCH and PUT behave the same: only the fields sent are changed.
 router.patch('/propios/:id', verifyToken, rolesGestion, updateEstablishment);
 router.put('/propios/:id', verifyToken, rolesGestion, updateEstablishment);
+
+// ADM-21 and VEN-22: filter establishments by category, zone, attention status and business status.
+// GET /api/establishments/filtrar?categoria=...&zona=...&estadoAtencion=...&estadoNegocio=...
+router.get('/filtrar', verifyToken, rolesGestion, filtrarEstablecimientos);
+
+// CLI-04: same filters for the citizen. Public on purpose, like the map.
+// GET /api/establishments/publico/filtrar
+router.get('/publico/filtrar', filtrarEstablecimientos);
 
 module.exports = router;
