@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -11,9 +10,9 @@ import { parseApiError } from '../../shared/utils/apiError';
 import { clearSession } from '../../auth/services/authStorage';
 import { AiSidePanel } from '../components/AiSidePanel';
 import { ProductCard, ProductCardSkeleton } from '../components/ProductCard';
-import { listOwnProducts } from '../services/catalogService';
-import type { OwnProduct } from '../types';
-import { normalizeText } from '../utils';
+import { getIncompleteProducts, listOwnProducts, publishCatalog } from '../services/catalogService';
+import type { IncompleteProduct, OwnProduct } from '../types';
+import { describeMissing, normalizeText } from '../utils';
 
 type Filter = 'todos' | 'publicados' | 'borradores';
 
@@ -36,6 +35,8 @@ export default function CatalogPage() {
   const [query, setQuery] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [result, setResult] = useState<LoadResult | null>(null);
+  const [publishingAll, setPublishingAll] = useState(false);
+  const [incomplete, setIncomplete] = useState<IncompleteProduct[]>([]);
 
   // The answer is tagged with the request that produced it, so a stale answer is never shown
   const requestKey = `${negocioActivoId}:${reloadKey}`;
@@ -71,6 +72,7 @@ export default function CatalogPage() {
   const loadError = result && 'error' in result && result.key === requestKey ? result.error : null;
 
   const drafts = products.filter(isDraft);
+  const readyCount = drafts.filter((p) => p.faltantesParaPublicar.length === 0).length;
   const counts: Record<Filter, number> = {
     todos: products.length,
     publicados: products.length - drafts.length,
@@ -86,6 +88,32 @@ export default function CatalogPage() {
       return normalizeText(`${p.nombre} ${p.categoria ?? ''}`).includes(needle);
     });
   }, [products, filter, query]);
+
+  const handlePublishAll = async () => {
+    setPublishingAll(true);
+    try {
+      const response = await publishCatalog(negocioActivoId);
+      toast.success(response.mensaje, {
+        description: `${response.productosPublicados} producto(s) publicados.`,
+      });
+      setIncomplete([]);
+      reload();
+    } catch (error) {
+      // All or nothing: the backend lists which products are not complete yet
+      const list = getIncompleteProducts(error);
+      if (list.length > 0) setIncomplete(list);
+      const parsed = parseApiError(error);
+      if (parsed.status === 401) {
+        clearSession();
+        toast.error('Tu sesión expiró. Inicia sesión de nuevo.');
+        navigate('/login', { replace: true });
+      } else {
+        toast.error(parsed.mensaje);
+      }
+    } finally {
+      setPublishingAll(false);
+    }
+  };
 
   // TODO(IA): open the photo upload flow once the AI service is implemented
   const handleAiUpload = () => {
@@ -182,6 +210,42 @@ export default function CatalogPage() {
                 />
               </label>
             </div>
+
+            {/* Publishing the catalog is all or nothing: say what is ready and what blocks it */}
+            {drafts.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line-default bg-surface-white px-4 py-3">
+                <p className="mr-auto text-sm text-body">
+                  {readyCount} de {drafts.length} borrador(es) listos para publicar.
+                </p>
+                <Link
+                  to="/catalogo/borrador"
+                  className="inline-flex h-9 items-center justify-center rounded-full border border-line-border bg-surface-white px-4 text-xs font-semibold text-brand-ink transition-colors hover:bg-surface-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
+                >
+                  Revisar borrador
+                </Link>
+                <button
+                  type="button"
+                  disabled={publishingAll}
+                  onClick={() => void handlePublishAll()}
+                  className="inline-flex h-9 items-center justify-center rounded-full bg-brand-ink px-4 text-xs font-semibold text-on-dark transition-colors hover:bg-brand-panel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent disabled:cursor-not-allowed disabled:bg-surface-chip disabled:text-mute"
+                >
+                  {publishingAll ? 'Publicando…' : 'Publicar catálogo'}
+                </button>
+              </div>
+            )}
+
+            {incomplete.length > 0 && (
+              <Message variant="warning" title="No se publicó el catálogo" onClose={() => setIncomplete([])}>
+                <p>Completa estos productos y vuelve a intentarlo:</p>
+                <ul className="mt-1 list-disc pl-5">
+                  {incomplete.map((item) => (
+                    <li key={item.id}>
+                      <strong>{item.nombre}</strong>: falta {describeMissing(item.errores)}
+                    </li>
+                  ))}
+                </ul>
+              </Message>
+            )}
 
             {loadError && (
               <Message variant="error" title="No pudimos cargar el catálogo">

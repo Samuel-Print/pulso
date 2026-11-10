@@ -10,6 +10,7 @@ import DiscoverPage from '../../map/pages/DiscoverPage';
 import ManualProductPage from "../../catalog/pages/ManualProductPage";
 import EditProductPage from "../../catalog/pages/EditProductPage";
 import CatalogPage from "../../catalog/pages/CatalogPage";
+import ReviewDraftPage from "../../catalog/pages/ReviewDraftPage";
 import LegalPage from '../../legal/pages/LegalPage';
 
 // Temporary screen for seller pages that are not built yet.
@@ -52,6 +53,7 @@ export default function AppRoutes() {
         <Route path="/mis-negocios" element={<Pendiente nombre="Mis negocios" />} />
         <Route path="/catalogo" element={<CatalogPage />} />
         <Route path="/catalogo/manual" element={<ManualProductPage />} />
+        <Route path="/catalogo/borrador" element={<ReviewDraftPage />} />
         <Route path="/catalogo/:id/editar" element={<EditProductPage />} />
         <Route path="/canales-de-venta" element={<Pendiente nombre="Canales de venta" />} />
         <Route path="/explorar" element={<Pendiente nombre="Explorar negocios" />} />
