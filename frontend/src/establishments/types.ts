@@ -90,6 +90,8 @@ export interface OwnBusinessDetail {
   estadoNegocio: BusinessStatus;
   // ISO dates. "ultimaActualizacionPulso" is when the business status was last updated
   ultimaActualizacionPulso?: string;
+  // Short message the seller wrote with the status (e.g. "Hoy despachando desde Cuba"). Optional
+  mensajePulso?: string;
   // Position on the map, when the business has one
   ubicacion?: { lat: number; lng: number };
   canalesVenta: SalesChannel[];
