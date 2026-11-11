@@ -90,8 +90,6 @@ export interface OwnBusinessDetail {
   estadoNegocio: BusinessStatus;
   // ISO dates. "ultimaActualizacionPulso" is when the business status was last updated
   ultimaActualizacionPulso?: string;
-  // Short message the seller wrote with the status (e.g. "Hoy despachando desde Cuba"). Optional
-  mensajePulso?: string;
   // Position on the map, when the business has one
   ubicacion?: { lat: number; lng: number };
   canalesVenta: SalesChannel[];
@@ -130,4 +128,52 @@ export interface CreatedEstablishment {
 export interface CreateEstablishmentResponse {
   mensaje: string;
   establecimiento: CreatedEstablishment;
+}
+
+// One row of "Explorar negocios" (GET /establishments/explorar): any enabled business of the platform.
+// It carries only public information (never the email or the NIT) and is read only.
+export interface ExploreBusiness {
+  id: string;
+  nombre: string;
+  // Name of the person who registered it (null if the account no longer exists)
+  propietario: string | null;
+  categoria: { id: string; nombre: string } | null;
+  descripcion: string;
+  direccion: string;
+  barrioSector: string;
+  zona: Zone;
+  telefono: string;
+  horario: string;
+  estadoAtencion: AttentionStatus;
+  estadoNegocio: BusinessStatus;
+  // ISO date of the last update of the business status
+  actualizadaEn: string | null;
+  canalesVenta: { tipo: SalesChannelType; enlace: string }[];
+  redesSociales: SocialNetworkInput[];
+}
+
+// Detail of one business in "Explorar negocios" (GET /establishments/explorar/:id).
+// It adds the contact email and the registration date to the list row
+export interface ExploreBusinessDetail extends ExploreBusiness {
+  correo: string;
+  // ISO date in which the business was registered
+  registradoEn: string | null;
+}
+
+// Query of the explore list. Empty strings mean "all"
+export interface ExploreQuery {
+  q: string;
+  categoria: string;
+  zona: string;
+  estadoAtencion: string;
+  estadoNegocio: string;
+  page: number;
+  limit: number;
+}
+
+export interface ExplorePage {
+  // Businesses that match the filters, counting all pages
+  total: number;
+  page: number;
+  establecimientos: ExploreBusiness[];
 }

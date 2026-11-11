@@ -13,6 +13,8 @@ import CatalogPage from "../../catalog/pages/CatalogPage";
 import ReviewDraftPage from "../../catalog/pages/ReviewDraftPage";
 import SalesChannelsPage from "../../establishments/pages/SalesChannelsPage";
 import MyBusinessesPage from "../../establishments/pages/MyBusinessesPage";
+import ExploreBusinessesPage from "../../establishments/pages/ExploreBusinessesPage";
+import ExploreBusinessDetailPage from "../../establishments/pages/ExploreBusinessDetailPage";
 import BusinessDetailPage from "../../establishments/pages/BusinessDetailPage";
 import LegalPage from '../../legal/pages/LegalPage';
 
@@ -62,7 +64,8 @@ export default function AppRoutes() {
         <Route path="/catalogo/borrador" element={<ReviewDraftPage />} />
         <Route path="/catalogo/:id/editar" element={<EditProductPage />} />
         <Route path="/canales-de-venta" element={<SalesChannelsPage />} />
-        <Route path="/explorar" element={<Pendiente nombre="Explorar negocios" />} />
+        <Route path="/explorar" element={<ExploreBusinessesPage />} />
+        <Route path="/explorar/:id" element={<ExploreBusinessDetailPage />} />
         <Route path="/mi-cuenta" element={<MyAccountPage />} />
         <Route path="/ayuda" element={<Pendiente nombre="Ayuda" />} />
       </Route>

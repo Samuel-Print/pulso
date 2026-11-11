@@ -13,6 +13,7 @@ const {
 const mapRoutes = require('./map/map.routes');
 const searchRoutes = require('./search/search.routes');
 const { filtrarEstablecimientos } = require('./filter/filter.controller');
+const { explorarEstablecimientos, verNegocioExplorar } = require('./explore/explore.controller');
 
 const router = express.Router();
 
@@ -47,6 +48,13 @@ router.put(
   rolesGestion,
   vincularCanalesVenta
 );
+
+// Explorar negocios: read-only list of every enabled establishment (any owner), with search and filters.
+// GET /api/establishments/explorar?q=&categoria=&zona=&estadoAtencion=&estadoNegocio=&page=&limit=
+router.get('/explorar', verifyToken, rolesGestion, explorarEstablecimientos);
+
+// GET /api/establishments/explorar/:id (read only detail of any enabled business)
+router.get('/explorar/:id', verifyToken, rolesGestion, verNegocioExplorar);
 
 // GET /api/establishments/propios
 router.get('/propios', verifyToken, rolesGestion, listarEstablecimientosPropios);
