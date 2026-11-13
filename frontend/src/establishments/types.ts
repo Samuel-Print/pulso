@@ -75,6 +75,8 @@ export interface OwnBusinessDetail {
   _id: string;
   nombre: string;
   descripcion: string;
+  // Id of the category: the edit form needs it to preselect the category
+  categoriaId: string;
   // Name of the category ('' when it has none)
   categoria: string;
   // Optional tax id
@@ -118,6 +120,15 @@ export interface CreateEstablishmentPayload {
   estadoAtencion: string;
   estadoNegocio: string;
   canalesVenta: SalesChannelType[];
+}
+
+// Body accepted by PATCH /api/establishments/propios/:id (the same fields as the registration)
+export type UpdateEstablishmentPayload = CreateEstablishmentPayload;
+
+export interface UpdateEstablishmentResponse {
+  mensaje: string;
+  camposActualizados?: string[];
+  establecimiento?: CreatedEstablishment;
 }
 
 export interface CreatedEstablishment {

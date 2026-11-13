@@ -5,6 +5,8 @@ import type {
   OwnBusinessDetail,
   CreateEstablishmentPayload,
   CreateEstablishmentResponse,
+  UpdateEstablishmentPayload,
+  UpdateEstablishmentResponse,
   ExploreBusiness,
   ExploreBusinessDetail,
   ExplorePage,
@@ -66,8 +68,9 @@ export async function setBusinessEnabled(id: string, enabled: boolean): Promise<
   await api.patch(`${ESTABLISHMENTS_URL}/${id}/${enabled ? 'habilitar' : 'deshabilitar'}`);
 }
 
-interface RawOwnBusinessDetail extends Omit<OwnBusinessDetail, 'categoria' | 'ubicacion' | 'canalesVenta' | 'redesSociales' | 'activo'> {
-  categoriaId?: { nombre?: string } | string | null;
+interface RawOwnBusinessDetail extends Omit<OwnBusinessDetail, 'categoria' | 'categoriaId' | 'ubicacion' | 'canalesVenta' | 'redesSociales' | 'activo'> {
+  // Populated by the API as { _id, nombre }
+  categoriaId?: { _id?: string; nombre?: string } | string | null;
   // GeoJSON: MongoDB stores [longitude, latitude]
   ubicacion?: { coordinates?: number[] } | null;
   canalesVenta?: { tipo: SalesChannelType; enlace?: string; activo?: boolean }[];
@@ -83,12 +86,23 @@ export async function getOwnBusiness(id: string): Promise<OwnBusinessDetail> {
 
   return {
     ...rest,
+    categoriaId: typeof categoriaId === 'string' ? categoriaId : (categoriaId?._id ?? ''),
     categoria: typeof categoriaId === 'object' && categoriaId ? (categoriaId.nombre ?? '') : '',
     ubicacion: typeof lat === 'number' && typeof lng === 'number' ? { lat, lng } : undefined,
     canalesVenta: (canalesVenta ?? []).map((c) => ({ tipo: c.tipo, enlace: c.enlace ?? '', activo: c.activo !== false })),
     redesSociales: redesSociales ?? [],
     activo: activo !== false
   };
+}
+
+// Saves the edit of one of the user's businesses (PATCH /establishments/propios/:id).
+// Only the fields sent change; the owner is taken from the token, so someone else's business answers 404
+export async function updateEstablishment(
+  id: string,
+  payload: UpdateEstablishmentPayload
+): Promise<UpdateEstablishmentResponse> {
+  const { data } = await api.patch<UpdateEstablishmentResponse>(`${ESTABLISHMENTS_URL}/propios/${id}`, payload);
+  return data;
 }
 
 // Every enabled business of the platform, newest update first (GET /establishments/explorar).

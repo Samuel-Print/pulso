@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import RegisterEstablishmentPage from "../../establishments/pages/RegisterEstablishmentPage";
+import EditEstablishmentPage from "../../establishments/pages/EditEstablishmentPage";
 import LandingPage from "../../pages/LandingPage";
 import MyAccountPage from "../../account/pages/MyAccountPage";
 import LoginPage  from '../../auth/pages/LoginPage';
@@ -57,8 +58,8 @@ export default function AppRoutes() {
         <Route path="/mi-pulso" element={<Pendiente nombre="Mi pulso" />} />
         <Route path="/mis-negocios" element={<MyBusinessesPage />} />
         <Route path="/mis-negocios/:id" element={<BusinessDetailPage />} />
-        {/* TODO: edit page (the API already has PATCH /establishments/propios/:id) */}
-        <Route path="/mis-negocios/:id/editar" element={<Pendiente nombre="Editar negocio" />} />
+        {/* Edit a business: same form as the registration, filled with the stored data */}
+        <Route path="/mis-negocios/:id/editar" element={<EditEstablishmentPage />} />
         <Route path="/catalogo" element={<CatalogPage />} />
         <Route path="/catalogo/manual" element={<ManualProductPage />} />
         <Route path="/catalogo/borrador" element={<ReviewDraftPage />} />

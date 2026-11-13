@@ -3,12 +3,15 @@ import {
   BUSINESS_STATUS_OPTIONS,
   LIMITS,
   OTHER_NETWORK_NAME,
+  SALES_CHANNEL_OPTIONS,
   ZONE_OPTIONS
 } from './constants';
 import type {
   CreateEstablishmentPayload,
   EstablishmentFormValues,
   FormErrors,
+  OwnBusinessDetail,
+  SalesChannelType,
   SocialNetworkInput
 } from './types';
 
@@ -104,14 +107,65 @@ export function validateEstablishmentForm(values: EstablishmentFormValues): Form
   return errors;
 }
 
+// What the form cannot show but must keep when a business is edited, so saving never loses data
+export interface EditMeta {
+  // Original name of the "other network" link (e.g. "Facebook"), kept instead of the generic one
+  otherNetworkName: string;
+  // Social links beyond Instagram and the "other" one
+  extraNetworks: SocialNetworkInput[];
+  // Channels the form has no pill for (e.g. Rappi): they stay linked
+  preservedChannels: SalesChannelType[];
+}
+
+// Turns a stored business into the values of the form, so the edit screen opens with everything filled in.
+// The two social inputs take the Instagram link and the first other link; anything else goes to `meta`.
+export function businessToFormValues(business: OwnBusinessDetail): {
+  values: EstablishmentFormValues;
+  meta: EditMeta;
+} {
+  const networks = business.redesSociales ?? [];
+  const instagramIndex = networks.findIndex((network) => (network.red ?? '').trim().toLowerCase() === 'instagram');
+  const instagram = instagramIndex >= 0 ? networks[instagramIndex] : undefined;
+  const [other, ...extraNetworks] = networks.filter((_, index) => index !== instagramIndex);
+
+  const types = (business.canalesVenta ?? []).map((channel) => channel.tipo);
+  const hasPill = (type: SalesChannelType) => SALES_CHANNEL_OPTIONS.some((option) => option.value === type);
+
+  return {
+    values: {
+      nombre: business.nombre ?? '',
+      descripcion: business.descripcion ?? '',
+      categoriaId: business.categoriaId ?? '',
+      direccion: business.direccion ?? '',
+      barrioSector: business.barrioSector ?? '',
+      zona: business.zona ?? '',
+      telefono: business.telefono ?? '',
+      correo: business.correo ?? '',
+      horario: business.horario ?? '',
+      estadoAtencion: business.estadoAtencion ?? '',
+      estadoNegocio: business.estadoNegocio ?? '',
+      instagram: instagram?.enlace ?? '',
+      otraRed: other?.enlace ?? '',
+      canalesVenta: types.filter(hasPill)
+    },
+    meta: {
+      otherNetworkName: other?.red ?? OTHER_NETWORK_NAME,
+      extraNetworks,
+      preservedChannels: types.filter((type) => !hasPill(type))
+    }
+  };
+}
+
 // Builds the request body: trimmed text and the social links that were filled in, as { red, enlace } items.
-export function buildPayload(values: EstablishmentFormValues): CreateEstablishmentPayload {
+// When editing, `meta` adds back what the form does not show (see EditMeta).
+export function buildPayload(values: EstablishmentFormValues, meta?: EditMeta): CreateEstablishmentPayload {
   const redesSociales: SocialNetworkInput[] = [];
   const instagram = values.instagram.trim();
   const otraRed = values.otraRed.trim();
 
   if (instagram) redesSociales.push({ red: 'Instagram', enlace: instagram });
-  if (otraRed) redesSociales.push({ red: OTHER_NETWORK_NAME, enlace: otraRed });
+  if (otraRed) redesSociales.push({ red: meta?.otherNetworkName || OTHER_NETWORK_NAME, enlace: otraRed });
+  meta?.extraNetworks.forEach((network) => redesSociales.push(network));
 
   return {
     nombre: values.nombre.trim(),
@@ -126,6 +180,6 @@ export function buildPayload(values: EstablishmentFormValues): CreateEstablishme
     redesSociales,
     estadoAtencion: values.estadoAtencion,
     estadoNegocio: values.estadoNegocio,
-    canalesVenta: values.canalesVenta
+    canalesVenta: [...values.canalesVenta, ...(meta?.preservedChannels ?? [])]
   };
 }
