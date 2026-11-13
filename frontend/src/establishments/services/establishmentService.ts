@@ -5,6 +5,10 @@ import type {
   OwnBusinessDetail,
   CreateEstablishmentPayload,
   CreateEstablishmentResponse,
+  ExploreBusiness,
+  ExploreBusinessDetail,
+  ExplorePage,
+  ExploreQuery,
   SalesChannelType,
   SocialNetworkInput
 } from '../types';
@@ -85,4 +89,32 @@ export async function getOwnBusiness(id: string): Promise<OwnBusinessDetail> {
     redesSociales: redesSociales ?? [],
     activo: activo !== false
   };
+}
+
+// Every enabled business of the platform, newest update first (GET /establishments/explorar).
+// Read only. Empty filters are not sent, so the API treats them as "all"
+export async function exploreBusinesses(query: ExploreQuery, signal?: AbortSignal): Promise<ExplorePage> {
+  const params = Object.fromEntries(Object.entries(query).filter(([, value]) => value !== '' && value !== undefined));
+  const { data } = await api.get<{ total?: number; page?: number; establecimientos?: ExploreBusiness[] }>(
+    `${ESTABLISHMENTS_URL}/explorar`,
+    { params, signal }
+  );
+
+  return {
+    total: data.total ?? 0,
+    page: data.page ?? query.page,
+    establecimientos: data.establecimientos ?? []
+  };
+}
+
+// Active categories (id + name) for the category filter of the explore list
+export async function listCategoryOptions(): Promise<Category[]> {
+  const { data } = await api.get<{ categorias?: { _id: string; nombre: string }[] }>('/catalog/categorias');
+  return (data.categorias ?? []).map((item) => ({ id: item._id, nombre: item.nombre }));
+}
+
+// Read-only detail of any enabled business (GET /establishments/explorar/:id)
+export async function getExploreBusiness(id: string): Promise<ExploreBusinessDetail> {
+  const { data } = await api.get<{ establecimiento: ExploreBusinessDetail }>(`${ESTABLISHMENTS_URL}/explorar/${id}`);
+  return data.establecimiento;
 }
