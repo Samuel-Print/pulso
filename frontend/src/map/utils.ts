@@ -57,3 +57,22 @@ export function filterEstablishments(
   if (!nearby || !userPosition) return result;
   return [...result].sort((a, b) => distanceKm(userPosition, a) - distanceKm(userPosition, b));
 }
+
+// Link to ask a business about a product through WhatsApp, with the message already written.
+// Uses the link the merchant saved in "Canales de venta"; without one, the business phone (57 = Colombia).
+// Returns undefined when the business does not sell through WhatsApp
+export function whatsappProductLink(establishment: MapEstablishment, message: string): string | undefined {
+  if (!establishment.canales.includes('whatsapp')) return undefined;
+
+  const phone = establishment.telefono.replace(/\D/g, '');
+  const base = establishment.whatsappUrl ?? (phone ? `https://wa.me/57${phone}` : undefined);
+  if (!base) return undefined;
+
+  try {
+    const url = new URL(base);
+    url.searchParams.set('text', message);
+    return url.href;
+  } catch {
+    return base;
+  }
+}

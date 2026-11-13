@@ -5,6 +5,7 @@ import { cn } from '../../shared/utils/cn';
 import { getStatusLabel } from '../constants';
 import type { MapEstablishment } from '../types';
 import { formatUpdated } from '../utils';
+import { MiniStore } from './MiniStore';
 import { StatusDot } from './StatusDot';
 
 interface EstablishmentDetailProps {
@@ -164,6 +165,9 @@ export function EstablishmentDetail({ establishment, onClose, className }: Estab
             </ul>
           </section>
         )}
+
+        {/* Products of the business: 3 in the panel and a button for the full catalog */}
+        <MiniStore establishmentId={establishment.id} />
       </div>
     </aside>
   );

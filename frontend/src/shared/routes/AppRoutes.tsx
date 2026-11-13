@@ -7,6 +7,7 @@ import RecoverPasswordPage from '../../auth/pages/RecoverPasswordPage';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { SellerLayout } from '../layouts/SellerLayout';
 import DiscoverPage from '../../map/pages/DiscoverPage';
+import MiniStorePage from '../../map/pages/MiniStorePage';
 import ManualProductPage from "../../catalog/pages/ManualProductPage";
 import EditProductPage from "../../catalog/pages/EditProductPage";
 import CatalogPage from "../../catalog/pages/CatalogPage";
@@ -36,6 +37,8 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/recuperar-contrasena" element={<RecoverPasswordPage />} />
       <Route path="/descubrir" element={<DiscoverPage />} />
+      {/* Full screen mini-store of a business (opened from the detail panel of the map) */}
+      <Route path="/descubrir/:id/mini-tienda" element={<MiniStorePage />} />
 
       {/* Public area: Navbar + Footer */}
       <Route element={<PublicLayout />}>
