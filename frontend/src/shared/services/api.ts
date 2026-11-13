@@ -1,5 +1,6 @@
 import axios from "axios";
-import { getToken } from "../utils/authStorage";
+// The token lives inside the session saved at login (localStorage or sessionStorage)
+import { getToken } from "../../auth/services/authStorage";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,

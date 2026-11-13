@@ -3,7 +3,7 @@ import { Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { SellerSidebar } from '../components/Sellersidebar';
 import type { Usuario } from '../../auth/services/authApi';
 import { clearSession, getSession, updateSessionUser } from '../../auth/services/authStorage';
-import { tieneAccesoAlPanel } from '../../auth/utils/roles';
+import { esAdministrador, tieneAccesoAlPanel } from '../../auth/utils/roles';
 import type { PanelContext } from './usePanel';
 
 // Layout of the panel area: side menu on the left and the page on the right.
@@ -17,6 +17,11 @@ export function SellerLayout() {
   // No session, or a role without access to the panel: back to the login
   if (!session || !tieneAccesoAlPanel(session.usuario.rol)) {
     return <Navigate to="/login" replace />;
+  }
+
+  // Administrators have their own area (with the statistics entry in its menu)
+  if (esAdministrador(session.usuario.rol)) {
+    return <Navigate to="/admin/estadisticas" replace />;
   }
 
   const handleLogout = () => {

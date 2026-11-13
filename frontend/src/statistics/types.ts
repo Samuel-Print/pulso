@@ -26,3 +26,25 @@ export interface EstablishmentStatistics {
   categoriasMasRegistradas: CategoryStatistic[];
   generadoEn: string;
 }
+
+// Establishment counts of one neighborhood, grouped into the three compartments of the model.
+// "agrupado" is true for the closing "Otros barrios" row.
+export interface NeighborhoodReactivation {
+  nombre: string;
+  cerrados: number;
+  enRecuperacion: number;
+  activos: number;
+  agrupado?: boolean;
+}
+
+// Response of GET /statistics/reactivation
+export interface ReactivationData {
+  barrios: NeighborhoodReactivation[];
+  totales: {
+    registrados: number;
+    cerrados: number;
+    enRecuperacion: number;
+    activos: number;
+  };
+  generadoEn: string;
+}

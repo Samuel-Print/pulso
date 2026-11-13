@@ -1,12 +1,17 @@
 const express = require('express');
 const verifyToken = require('../shared/middlewares/verifyToken');
 const verifyRole = require('../shared/middlewares/verifyRole');
-const { getEstablishments } = require('./statistics.controller');
+const { getEstablishments, getReactivation } = require('./statistics.controller');
 
 const router = express.Router();
 
-// GET /api/statistics/establishments
 // Only the administrator sees the statistics: first the JWT is verified, then the role.
-router.get('/establishments', verifyToken, verifyRole('administrador'), getEstablishments);
+const onlyAdministrator = [verifyToken, verifyRole('administrador', 'admin')];
+
+// GET /api/statistics/establishments
+router.get('/establishments', ...onlyAdministrator, getEstablishments);
+
+// GET /api/statistics/reactivation
+router.get('/reactivation', ...onlyAdministrator, getReactivation);
 
 module.exports = router;

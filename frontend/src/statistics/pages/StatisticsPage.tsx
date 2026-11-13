@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../shared/components/Button';
 import { Message } from '../../shared/components/Message';
 import { parseApiError } from '../../shared/utils/apiError';
+import { ReactivationModel } from '../components/ReactivationModel';
 import { CategoryRanking } from '../components/CategoryRanking';
 import { StatCard } from '../components/StatCard';
 import { StatusBreakdown } from '../components/StatusBreakdown';
 import { getEstablishmentStatistics } from '../services/statisticsService';
-import type { EstablishmentStatistics } from '../types';
+import type { EstablishmentStatistics, ReactivationData } from '../types';
 
 // Zeros shown behind the loading state so the layout keeps its final size
 const EMPTY_STATUSES: EstablishmentStatistics['porEstado'] = {
@@ -20,11 +21,13 @@ const EMPTY_STATUSES: EstablishmentStatistics['porEstado'] = {
 interface StatisticsPageProps {
   // When given, the screen shows these figures and never calls the API
   datos?: EstablishmentStatistics;
+  // Same for the reactivation model section
+  datosReactivacion?: ReactivationData;
 }
 
-// Administrator screen with the figures of the registered establishments (HU-24).
+// Administrator screen with the figures of the registered establishments and the reactivation model.
 // The data is read once, when the screen opens.
-export default function StatisticsPage({ datos }: StatisticsPageProps = {}) {
+export default function StatisticsPage({ datos, datosReactivacion }: StatisticsPageProps = {}) {
   const [estadisticas, setEstadisticas] = useState<EstablishmentStatistics | undefined>(datos);
   const [error, setError] = useState<string>();
   const [cargando, setCargando] = useState(!datos);
@@ -77,7 +80,7 @@ export default function StatisticsPage({ datos }: StatisticsPageProps = {}) {
         </Message>
       )}
 
-      {/* HU-24, criterion 9: with no registered businesses there is nothing to measure, so the screen says so */}
+      {/* With no registered businesses there is nothing to measure, so the screen says so */}
       {resumen?.registrados === 0 && (
         <Message variant="info" title="Aún no hay datos suficientes">
           Todavía no hay negocios registrados, por eso las estadísticas aparecen en cero. Se llenarán en cuanto se
@@ -111,6 +114,8 @@ export default function StatisticsPage({ datos }: StatisticsPageProps = {}) {
         <CategoryRanking categorias={estadisticas?.categoriasMasRegistradas ?? []} cargando={cargando && !estadisticas} />
         <StatusBreakdown porEstado={estadisticas?.porEstado ?? EMPTY_STATUSES} />
       </div>
+
+      <ReactivationModel datos={datosReactivacion} />
     </div>
   );
 }
