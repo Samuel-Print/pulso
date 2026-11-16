@@ -27,15 +27,16 @@ function digitsOf(phone: string): string {
 // Builds the "Pídele directo" buttons from the channels the business has.
 // Order is fixed (WhatsApp first) so the main way to order is always on top
 function getDirectChannels(establishment: MapEstablishment): DirectChannel[] {
-  const { canales, telefono, instagramUrl, rappiUrl, webUrl } = establishment;
+  const { canales, telefono, whatsappUrl, instagramUrl, rappiUrl, webUrl } = establishment;
   const channels: DirectChannel[] = [];
 
   if (canales.includes('whatsapp')) {
-    // 57 is the country code of Colombia
+    // The link the merchant saved in "Canales de venta" wins; without one, the business phone is used
+    // (57 is the country code of Colombia)
     channels.push({
       name: 'WhatsApp',
       hint: 'Escríbele y pide directo',
-      href: `https://wa.me/57${digitsOf(telefono)}`
+      href: whatsappUrl ?? `https://wa.me/57${digitsOf(telefono)}`
     });
   }
   if (canales.includes('rappi') && rappiUrl) {

@@ -63,3 +63,47 @@ export async function login(payload: LoginPayload): Promise<LoginResponse> {
 
   return data as LoginResponse;
 }
+
+//generic request for the public endpoints (no token)
+export async function publicRequest<T>(path: string, method: 'GET' | 'POST', body?: unknown): Promise<T>{
+  let response: Response;
+
+  try{
+    response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+  }catch {
+    throw new ApiError(0, 'No pudimos conectar con el servidor. Intenta de nuevo.');
+  }
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok){
+    throw new ApiError(response.status, data.mensaje ?? 'Ocurrió un error inesperado', data.errores);
+  }
+
+  return data as T;
+}
+
+//body sent to post /users/register (the role is never sent)
+export interface RegisterPayload {
+  nombreCompleto: string;
+  tipoDocumento: string;
+  numeroDocumento: string;
+  correo: string;
+  telefono: string;
+  contrasena: string;
+  aceptoTerminos: boolean;
+  autorizoTratamientoDatos: boolean;
+}
+
+export interface RegisterResponse {
+  mensaje: string;
+  usuario: Usuario;
+}
+
+//creates seller account, throws an ApiError
+export function register(payload: RegisterPayload){
+  return publicRequest<RegisterResponse>('/users/register', 'POST', payload);
+}

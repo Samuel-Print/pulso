@@ -20,7 +20,7 @@ interface NavbarProps {
 
 // Links of the bar, as shown in the design. The routes are provisional: adjust them to the real ones.
 const defaultLinks: NavItem[] = [
-  { label: 'Negocios', to: '/negocios' },
+  { label: 'Negocios', to: '/descubrir' },
   { label: 'Cómo funciona', to: '/como-funciona' },
   { label: 'Para comerciantes', to: '/comerciantes' }
 ];

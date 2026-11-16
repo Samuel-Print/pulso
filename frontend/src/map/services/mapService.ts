@@ -48,6 +48,7 @@ export function toMapEstablishment(item: ApiMapEstablishment): MapEstablishment 
     descripcion: item.descripcion,
     horario: item.horario,
     telefono: item.telefono,
+    whatsappUrl: safeUrl(linkOf('whatsapp')),
     instagramUrl: instagramUrlOf(item),
     rappiUrl: safeUrl(linkOf('rappi')),
     webUrl: safeUrl(linkOf('web')),

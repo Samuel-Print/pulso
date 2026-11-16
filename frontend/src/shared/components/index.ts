@@ -6,5 +6,6 @@ export { Message } from './Message';
 export { Modal } from './Modal';
 export { Navbar } from './Navbar';
 export { Select } from './Select';
+export { Switch } from './Switch';
 export { Textarea } from './Textarea';
 export { Header } from './Header';

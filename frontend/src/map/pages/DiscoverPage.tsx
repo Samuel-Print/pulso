@@ -8,9 +8,13 @@ import { EstablishmentList } from '../components/EstablishmentList';
 import { MapView } from '../components/MapView';
 import { ATTENDING_STATUSES, STATUS_FILTERS } from '../constants';
 import { getMapEstablishments } from '../services/mapService';
+import { searchEstablishments } from '../services/searchService';
 import type { MapEstablishment, StatusFilter } from '../types';
 import { useUserPosition } from '../useUserPosition';
 import { filterEstablishments } from '../utils';
+
+// The backend search starts with this many characters (same minimum as the endpoint)
+const MIN_SEARCH_CHARS = 2;
 
 // Discover screen: Header on top, then the list, the map and (when a business is selected) its detail.
 // On large screens the three share the row. On small screens the list and the map take turns,
@@ -33,6 +37,15 @@ export default function DiscoverPage() {
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const { position: userPosition, request: requestPosition } = useUserPosition();
 
+  // Answer of the backend search. "term" is the text it was asked for,
+  // so an old answer is never shown for a new text
+  const [serverSearch, setServerSearch] = useState<{ term: string; results: MapEstablishment[] } | null>(null);
+  const searchTerm = search.trim();
+  const searchActive = searchTerm.length >= MIN_SEARCH_CHARS;
+  // The list to work with: the backend results while there is a search, otherwise the whole map list
+  const base = searchActive && serverSearch?.term === searchTerm ? serverSearch.results : establishments;
+  const usingServer = base !== establishments;
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -53,6 +66,27 @@ export default function DiscoverPage() {
     return () => controller.abort();
   }, [reloadKey]);
 
+  // ADM-20, VEN-21, CLI-03: ask the backend, waiting a moment after the last key
+  useEffect(() => {
+    if (searchTerm.length < MIN_SEARCH_CHARS) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      searchEstablishments(searchTerm, controller.signal)
+        .then((results) => setServerSearch({ term: searchTerm, results }))
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+          // The list keeps filtering locally, so the person is never left with nothing
+          toast.error(parseApiError(error).mensaje, { id: 'search-error' });
+        });
+    }, 350);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchTerm]);
+
   function retry() {
     setLoading(true);
     setErrorMessage(null);
@@ -60,28 +94,43 @@ export default function DiscoverPage() {
   }
 
   // Options of the selects are built from the data, so a new category or zone appears by itself
-  const categories = useMemo(() => [...new Set(establishments.map((item) => item.categoria))].sort(), [establishments]);
-  const zones = useMemo(() => [...new Set(establishments.map((item) => item.zona))].sort(), [establishments]);
+  const categories = useMemo(() => [...new Set(base.map((item) => item.categoria))].sort(), [base]);
+  const zones = useMemo(() => [...new Set(base.map((item) => item.zona))].sort(), [base]);
 
   const filtered = useMemo(
-    () => filterEstablishments(establishments, { search, status, category, zone, nearby, userPosition }),
-    [establishments, search, status, category, zone, nearby, userPosition]
+    () =>
+      filterEstablishments(base, {
+        // With backend results the text was already applied there
+        search: usingServer ? '' : search,
+        status,
+        category,
+        zone,
+        nearby,
+        userPosition
+      }),
+    [base, usingServer, search, status, category, zone, nearby, userPosition]
   );
 
-  // Numbers on the chips always count the whole list, so they do not jump when other filters change
+  // The map only draws the businesses that have a location
+  const onMap = useMemo(() => filtered.filter((item) => !item.sinUbicacion), [filtered]);
+
+  // Numbers on the chips count the current list (the whole one, or the search results),
+  // so they do not jump when other filters change
   const counts = useMemo(() => {
     const result = {} as Record<StatusFilter, number>;
     for (const { value } of STATUS_FILTERS) {
       result[value] =
-        value === 'todos'
-          ? establishments.length
-          : establishments.filter((item) => item.estadoNegocio === value).length;
+        value === 'todos' ? base.length : base.filter((item) => item.estadoNegocio === value).length;
     }
     return result;
-  }, [establishments]);
+  }, [base]);
 
-  const attending = establishments.filter((item) => ATTENDING_STATUSES.includes(item.estadoNegocio)).length;
-  const selected = establishments.find((item) => item.id === selectedId) ?? null;
+  const attending = base.filter((item) => ATTENDING_STATUSES.includes(item.estadoNegocio)).length;
+  const selected = base.find((item) => item.id === selectedId) ?? null;
+
+  // Criterion 6: the backend answered and nothing matches the typed text
+  const searchMessage =
+    usingServer && base.length === 0 ? `No se encontraron establecimientos para «${searchTerm}».` : null;
 
   // Esc closes the detail panel
   useEffect(() => {
@@ -127,7 +176,8 @@ export default function DiscoverPage() {
         <EstablishmentList
           className={cn('w-full lg:flex lg:w-115 lg:shrink-0', mobileView === 'list' ? 'flex' : 'hidden')}
           establishments={filtered}
-          total={establishments.length}
+          total={base.length}
+          searchMessage={searchMessage}
           attending={attending}
           counts={counts}
           status={status}
@@ -150,7 +200,7 @@ export default function DiscoverPage() {
 
         <MapView
           className={cn('lg:block', mobileView === 'map' ? 'block' : 'hidden')}
-          establishments={filtered}
+          establishments={onMap}
           selectedId={selectedId}
           onSelect={setSelectedId}
           userPosition={userPosition}

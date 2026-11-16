@@ -1,17 +1,11 @@
 import { NavLink } from 'react-router-dom';
+import { BUSINESS_STATUS_OPTIONS, BUSINESS_STATUS_STYLES } from '../../establishments/constants';
+import type { BusinessStatus } from '../../establishments/types';
 import { cn } from '../utils/cn';
 
-// Business status values (same ones the establishment form uses).
-// Each one has its text and the token color of the dot shown in the card
-export type BusinessStatus = 'normal' | 'parcial' | 'domicilios' | 'cerrado' | 'recuperacion';
-
-const STATUS: Record<BusinessStatus, { label: string; dot: string }> = {
-  normal: { label: 'Funcionando normalmente', dot: 'bg-status-normal' },
-  parcial: { label: 'Funcionando parcialmente', dot: 'bg-status-parcial' },
-  domicilios: { label: 'Solo domicilios', dot: 'bg-status-domicilios' },
-  cerrado: { label: 'Cerrado temporalmente', dot: 'bg-status-cerrado' },
-  recuperacion: { label: 'En recuperación', dot: 'bg-status-recuperacion' },
-};
+// Text of each status (same codes the API stores and the establishment form uses)
+const statusLabel = (status: BusinessStatus) =>
+  BUSINESS_STATUS_OPTIONS.find((option) => option.value === status)?.label ?? status;
 
 // Menu entries. TODO: adjust the paths to the ones defined in AppRoutes
 const NAV_ITEMS = [
@@ -96,7 +90,7 @@ export function SellerSidebar({
           <ul className="flex flex-col gap-2.5">
             {negocios.map((negocio) => {
               const activo = negocio.id === negocioActivoId;
-              const estado = STATUS[negocio.estado];
+              const dot = BUSINESS_STATUS_STYLES[negocio.estado].dot;
 
               return (
                 <li key={negocio.id}>
@@ -106,14 +100,14 @@ export function SellerSidebar({
                     aria-current={activo ? 'true' : undefined}
                     className={cn(
                       'flex w-full items-center gap-3 rounded-xl border bg-brand-panel px-3.5 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent',
-                      activo ? 'border-brand-accent' : 'border-brand-line-dark hover:border-line-dark-2'
+                      activo ? 'border-brand-accent bg-brand-panel-2' : 'border-brand-line-dark hover:border-line-dark-2'
                     )}
                   >
                     {/* Status dot (decorative: the status text next to it says the same) */}
-                    <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', estado.dot)} />
+                    <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', dot)} />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-on-dark">{negocio.nombre}</span>
-                      <span className="block truncate text-xs text-soft-2">{estado.label}</span>
+                      <span className="block truncate text-xs text-soft-2">{statusLabel(negocio.estado)}</span>
                     </span>
                   </button>
                 </li>

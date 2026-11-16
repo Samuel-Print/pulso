@@ -22,6 +22,7 @@ export interface MapEstablishment {
   horario: string;
   telefono: string;
   // Full links (already checked as http/https) of the channels the business has linked
+  whatsappUrl?: string;
   instagramUrl?: string;
   rappiUrl?: string;
   webUrl?: string;
@@ -31,6 +32,9 @@ export interface MapEstablishment {
   // Real position on the map, in degrees (WGS84)
   lat: number;
   lng: number;
+
+  // True when the establishment has no valid location: the search finds it, but it has no pin on the map
+  sinUbicacion?: boolean;
 }
 
 // One establishment exactly as GET /api/establishments/map sends it (see aFormatoMapa in the backend)
@@ -62,4 +66,17 @@ export interface ApiMapResponse {
 export interface LatLng {
   lat: number;
   lng: number;
+}
+
+// One result of GET /api/establishments/search: same as the map one, but lat and lng can be null
+export interface ApiSearchEstablishment extends Omit<ApiMapEstablishment, 'lat' | 'lng'> {
+  lat: number | null;
+  lng: number | null;
+}
+
+export interface ApiSearchResponse {
+  mensaje: string;
+  termino: string;
+  total: number;
+  establecimientos: ApiSearchEstablishment[];
 }
