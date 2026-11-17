@@ -16,12 +16,17 @@ const searchRoutes = require('./search/search.routes');
 const { getRecientes } = require('./recent/recent.controller');
 const { filtrarEstablecimientos } = require('./filter/filter.controller');
 const { explorarEstablecimientos, verNegocioExplorar } = require('./explore/explore.controller');
+const pulseRoutes = require('./pulse/pulse.routes');
 
 const router = express.Router();
 
 // CLI-06: map of establishments. Public on purpose: the citizen does not need to log in.
 // GET /api/establishments/map and GET /api/establishments/map/:id
 router.use('/map', mapRoutes);
+
+// "Mi pulso": save the status and the note, and read the history of a business
+// PUT /api/establishments/propios/:id/pulso and GET /api/establishments/propios/:id/pulsos
+router.use('/propios', pulseRoutes);
 
 // ADM-20, VEN-21 and CLI-03: search establishments by name or related information. Public.
 // GET /api/establishments/search?q=texto

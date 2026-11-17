@@ -3,6 +3,7 @@ import { cn } from '../utils/cn';
 
 // TODO: ajusta las rutas a las definidas en AppRoutes
 const NAV_ITEMS = [
+  { to: '/mi-pulso', label: 'Mi pulso' },
   { to: '/admin/estadisticas', label: 'Estadísticas' },
   { to: '/admin/cuentas', label: 'Cuentas' },
   { to: '/admin/negocios', label: 'Negocios' },

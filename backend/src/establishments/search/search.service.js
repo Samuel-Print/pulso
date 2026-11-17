@@ -5,7 +5,7 @@ const { crearRegexBusqueda, aFormatoBusqueda } = require('./search.utils');
 // Same public fields as the map service: ownerId, email and NIT are never requested
 const CAMPOS_BUSQUEDA =
   'nombre descripcion categoriaId direccion barrioSector zona telefono horario ' +
-  'estadoAtencion estadoNegocio ubicacion redesSociales canalesVenta ' +
+  'estadoAtencion estadoNegocio mensajePulso ubicacion redesSociales canalesVenta ' +
   'ultimaActualizacionPulso fechaActualizacion';
 
 const MAX_RESULTADOS = 50;

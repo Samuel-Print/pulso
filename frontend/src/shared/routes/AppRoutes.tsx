@@ -22,6 +22,7 @@ import ExploreBusinessDetailPage from "../../establishments/pages/ExploreBusines
 import BusinessDetailPage from "../../establishments/pages/BusinessDetailPage";
 import LegalPage from '../../legal/pages/LegalPage';
 import HelpPage from "../../help/pages/HelpPage";
+import PulsePage from '../../pulse/pages/PulsePage';
 
 // Temporary screen for seller pages that are not built yet.
 // TODO: replace each <Pendiente /> with the real page component
@@ -61,7 +62,7 @@ export default function AppRoutes() {
         <Route path="/establecimientos/registrar" element={<RegisterEstablishmentPage />} />
 
         {/* Sidebar sections (same paths as NAV_ITEMS in Sellersidebar.tsx) */}
-        <Route path="/mi-pulso" element={<Pendiente nombre="Mi pulso" />} />
+        <Route path="/mi-pulso" element={<PulsePage />} />
         <Route path="/mis-negocios" element={<MyBusinessesPage />} />
         <Route path="/mis-negocios/:id" element={<BusinessDetailPage />} />
         {/* Edit a business: same form as the registration, filled with the stored data */}
@@ -75,7 +76,6 @@ export default function AppRoutes() {
         <Route path="/explorar/:id" element={<ExploreBusinessDetailPage />} />
         <Route path="/mi-cuenta" element={<MyAccountPage />} />
         <Route path="/ayuda" element={<HelpPage />} />
-        <Route path="/ayuda" element={<Pendiente nombre="Ayuda" />} />
 
         {/* Administrator area: same layout, but only reachable with the administrator role */}
         <Route element={<RequireAdmin />}>

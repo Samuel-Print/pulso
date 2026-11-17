@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { NavLink } from 'react-router-dom';
 import { BUSINESS_STATUS_OPTIONS, BUSINESS_STATUS_STYLES } from '../../establishments/constants';
 import type { BusinessStatus } from '../../establishments/types';
@@ -59,10 +60,13 @@ export function SellerSidebar({
   onLogout,
   className,
 }: Props) {
+  const negociosId = useId();
+  const gestionarId = useId();
+
   return (
     <aside
       aria-label="Menú del comerciante"
-      className={cn('flex h-full w-68 shrink-0 flex-col bg-brand-night px-5 py-6 text-on-dark', className)}
+      className={cn('flex h-full w-68 max-w-[85vw] shrink-0 flex-col bg-brand-night px-5 py-6 text-on-dark', className)}
     >
       {/* Logo */}
       <div className="mb-8 flex items-center gap-2.5 font-display text-[26px] font-bold">
@@ -79,8 +83,8 @@ export function SellerSidebar({
       </div>
 
       {/* Today's businesses */}
-      <section aria-labelledby="sidebar-negocios">
-        <h2 id="sidebar-negocios" className={sectionLabel}>
+      <section aria-labelledby={negociosId}>
+        <h2 id={negociosId} className={sectionLabel}>
           Mis negocios hoy
         </h2>
 
@@ -118,8 +122,8 @@ export function SellerSidebar({
       </section>
 
       {/* Navigation */}
-      <nav aria-labelledby="sidebar-gestionar" className="mt-8">
-        <h2 id="sidebar-gestionar" className={sectionLabel}>
+      <nav aria-labelledby={gestionarId} className="mt-8">
+        <h2 id={gestionarId} className={sectionLabel}>
           Gestionar
         </h2>
 

@@ -45,6 +45,7 @@ export function toMapEstablishment(item: ApiMapEstablishment): MapEstablishment 
     zona: item.barrioSector,
     sector: item.direccion,
     estadoNegocio: item.estadoNegocio,
+    mensajeDelDia: item.mensajePulso?.trim() || undefined,
     descripcion: item.descripcion,
     horario: item.horario,
     telefono: item.telefono,
