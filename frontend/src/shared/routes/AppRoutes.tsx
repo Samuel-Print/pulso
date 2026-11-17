@@ -6,6 +6,8 @@ import LoginPage  from '../../auth/pages/LoginPage';
 import RecoverPasswordPage from '../../auth/pages/RecoverPasswordPage';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { SellerLayout } from '../layouts/SellerLayout';
+import { RequireAdmin } from '../layouts/RequireAdmin';
+import AccountsPage from "../../users/pages/AccountsPage";
 import DiscoverPage from '../../map/pages/DiscoverPage';
 import ManualProductPage from "../../catalog/pages/ManualProductPage";
 import EditProductPage from "../../catalog/pages/EditProductPage";
@@ -69,6 +71,15 @@ export default function AppRoutes() {
         <Route path="/explorar/:id" element={<ExploreBusinessDetailPage />} />
         <Route path="/mi-cuenta" element={<MyAccountPage />} />
         <Route path="/ayuda" element={<HelpPage />} />
+        <Route path="/ayuda" element={<Pendiente nombre="Ayuda" />} />
+
+        {/* Administrator area: same layout, but only reachable with the administrator role */}
+        <Route element={<RequireAdmin />}>
+          <Route path="/admin/cuentas" element={<AccountsPage />} />
+          {/* TODO: replace each <Pendiente /> with the real page component */}
+          <Route path="/admin/estadisticas" element={<Pendiente nombre="Estadísticas" />} />
+          <Route path="/admin/negocios" element={<Pendiente nombre="Negocios" />} />
+        </Route>
       </Route>
     </Routes>
   );

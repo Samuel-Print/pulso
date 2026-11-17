@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { AdminSidebar } from '../components/AdminSidebar';
 import { SellerSidebar } from '../components/Sellersidebar';
 import type { Usuario } from '../../auth/services/authApi';
 import { clearSession, getSession, updateSessionUser } from '../../auth/services/authStorage';
-import { tieneAccesoAlPanel } from '../../auth/utils/roles';
+import { esAdministrador, tieneAccesoAlPanel } from '../../auth/utils/roles';
 import { useOwnEstablishments } from '../../catalog/hooks/useOwnEstablishments';
 import type { PanelContext } from './usePanel';
 
@@ -61,19 +62,30 @@ export function SellerLayout() {
     estado: item.estadoNegocio,
   }));
 
+  // The administrator sees the admin menu; the seller keeps the seller menu
+  const esAdmin = esAdministrador(session.usuario.rol);
+
   return (
     <div className="flex min-h-screen flex-1">
       {/* The sidebar uses h-full, which only works if its parent has a real height.
           This wrapper is exactly as tall as the screen and stays in place while the page scrolls */}
       <div className="sticky top-0 h-screen shrink-0">
-        <SellerSidebar
-          negocios={negociosSidebar}
-          negocioActivoId={negocioActivoId}
-          onSelectNegocio={setNegocioElegidoId}
-          nombreUsuario={session.usuario.nombreCompleto}
-          onLogout={handleLogout}
-          className="overflow-y-auto"
-        />
+        {esAdmin ? (
+          <AdminSidebar
+            nombreUsuario={session.usuario.nombreCompleto}
+            onLogout={handleLogout}
+            className="overflow-y-auto"
+          />
+        ) : (
+          <SellerSidebar
+            negocios={negociosSidebar}
+            negocioActivoId={negocioActivoId}
+            onSelectNegocio={setNegocioElegidoId}
+            nombreUsuario={session.usuario.nombreCompleto}
+            onLogout={handleLogout}
+            className="overflow-y-auto"
+          />
+        )}
       </div>
 
       {/* min-w-0 lets the content shrink instead of overflowing next to the sidebar */}

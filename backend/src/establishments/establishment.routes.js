@@ -10,6 +10,7 @@ const {
   vincularCanalesVenta,
   updateEstablishment
 } = require('./establishment.controller');
+const { listCategories } = require('./category.controller');
 const mapRoutes = require('./map/map.routes');
 const searchRoutes = require('./search/search.routes');
 const { filtrarEstablecimientos } = require('./filter/filter.controller');
@@ -39,6 +40,10 @@ router.post(
 // the login puts in the JWT) while the POST above uses authorizeRoles
 // (claim "role", uppercase). Pending team decision on a single role middleware.
 const rolesGestion = verifyRole('vendedor', 'administrador');
+
+// Active categories for the selector of the establishment form (HU-06).
+// GET /api/establishments/categories
+router.get('/categories', verifyToken, rolesGestion, listCategories);
 
 // HU-17 / ADM-17 / VEN-18: link or update sales channels on an owned establishment.
 // PUT /api/establishments/propios/:id/canales-venta
