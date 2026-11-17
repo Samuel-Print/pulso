@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Header } from '../../shared/components';
 import { parseApiError } from '../../shared/utils/apiError';
@@ -32,7 +33,9 @@ export default function DiscoverPage() {
   const [category, setCategory] = useState('');
   const [zone, setZone] = useState('');
   const [nearby, setNearby] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // "?negocio=ID" reopens a business, e.g. when coming back from its mini-store
+  const [searchParams] = useSearchParams();
+  const [selectedId, setSelectedId] = useState<string | null>(() => searchParams.get('negocio'));
   // Only used below the "lg" breakpoint, where the list and the map do not fit side by side
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const { position: userPosition, request: requestPosition } = useUserPosition();
