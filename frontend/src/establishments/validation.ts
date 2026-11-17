@@ -107,6 +107,32 @@ export function validateEstablishmentForm(values: EstablishmentFormValues): Form
   return errors;
 }
 
+// Normalizes the values the way buildPayload sends them, so that spaces or letter case alone
+// never count as a change when comparing against the stored business.
+const normalizeForCompare = (values: EstablishmentFormValues) => ({
+  nombre: values.nombre.trim(),
+  descripcion: values.descripcion.trim(),
+  categoriaId: values.categoriaId,
+  direccion: values.direccion.trim(),
+  barrioSector: values.barrioSector.trim(),
+  zona: values.zona,
+  telefono: values.telefono.trim(),
+  correo: values.correo.trim().toLowerCase(),
+  horario: values.horario.trim(),
+  estadoAtencion: values.estadoAtencion,
+  estadoNegocio: values.estadoNegocio,
+  instagram: values.instagram.trim(),
+  otraRed: values.otraRed.trim(),
+  canalesVenta: [...values.canalesVenta].sort().join(',')
+});
+
+// true when the form values differ from the stored ones (edit mode: nothing to save otherwise)
+export function hasFormChanges(current: EstablishmentFormValues, initial: EstablishmentFormValues): boolean {
+  const a = normalizeForCompare(current);
+  const b = normalizeForCompare(initial);
+  return (Object.keys(a) as (keyof typeof a)[]).some((key) => a[key] !== b[key]);
+}
+
 // What the form cannot show but must keep when a business is edited, so saving never loses data
 export interface EditMeta {
   // Original name of the "other network" link (e.g. "Facebook"), kept instead of the generic one

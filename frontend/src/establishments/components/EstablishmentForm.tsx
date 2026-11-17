@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   ATTENTION_STATUS_OPTIONS,
   EMPTY_FORM_VALUES,
@@ -17,7 +18,7 @@ import type {
   SalesChannelType,
   TextFieldName
 } from '../types';
-import { buildPayload, businessToFormValues, validateEstablishmentForm } from '../validation';
+import { buildPayload, businessToFormValues, hasFormChanges, validateEstablishmentForm } from '../validation';
 import { Button, Input, Message, Select, Textarea } from '../../shared/components';
 import { parseApiError } from '../../shared/utils/apiError';
 import { clearSession } from '../../auth/services/authStorage';
@@ -156,6 +157,15 @@ export function EstablishmentForm({ business, onSaved }: EstablishmentFormProps 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback(null);
+
+    // Edit mode: if nothing was modified there is nothing to save, so warn instead of sending a request
+    if (business && initial && !hasFormChanges(values, initial.values)) {
+      const text = 'Debes modificar al menos un dato del negocio antes de guardar.';
+      setErrors({});
+      setFeedback({ variant: 'warning', text });
+      toast.warning('No hay cambios para guardar', { description: text });
+      return;
+    }
 
     // The same rules as the API run first, so most mistakes never need a request
     const clientErrors = validateEstablishmentForm(values);
