@@ -44,6 +44,8 @@ const aFormatoMapa = (e) => {
     horario: e.horario,
     estadoAtencion: e.estadoAtencion,
     estadoNegocio: e.estadoNegocio,
+    // Note written by the merchant in "Mi pulso" (empty when there is none)
+    mensajePulso: e.mensajePulso ?? '',
     lat,
     lng,
     actualizadaEn: e.ultimaActualizacionPulso ?? e.fechaActualizacion ?? null,

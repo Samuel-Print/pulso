@@ -16,7 +16,7 @@ export interface MapEstablishment {
   // More precise place, shown in the detail panel (e.g. "Sector Plaza de Bolívar")
   sector: string;
   estadoNegocio: BusinessStatus;
-  // Short message written by the merchant for today. The API does not send it yet, so it is optional
+  // Short message written by the merchant in "Mi pulso" (mensajePulso). Optional: many businesses leave it empty
   mensajeDelDia?: string;
   descripcion: string;
   horario: string;
@@ -50,6 +50,8 @@ export interface ApiMapEstablishment {
   horario: string;
   estadoAtencion: string;
   estadoNegocio: BusinessStatus;
+  // Note for the clients written in "Mi pulso" (empty or missing when there is none)
+  mensajePulso?: string;
   lat: number;
   lng: number;
   actualizadaEn: string | null;

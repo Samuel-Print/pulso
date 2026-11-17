@@ -12,6 +12,8 @@ export interface PanelContext {
   negocios: OwnEstablishment[];
   // Business selected in the sidebar ('' while there is none)
   negocioActivoId: string;
+  // Selects a business (same as clicking its card in the sidebar)
+  seleccionarNegocio: (id: string) => void;
   cargandoNegocios: boolean;
   errorNegocios: string | null;
   // Asks the API again for the businesses (e.g. after registering a new one)
