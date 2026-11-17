@@ -13,6 +13,7 @@ const {
 const { listCategories } = require('./category.controller');
 const mapRoutes = require('./map/map.routes');
 const searchRoutes = require('./search/search.routes');
+const { getRecientes } = require('./recent/recent.controller');
 const { filtrarEstablecimientos } = require('./filter/filter.controller');
 const { explorarEstablecimientos, verNegocioExplorar } = require('./explore/explore.controller');
 
@@ -25,6 +26,10 @@ router.use('/map', mapRoutes);
 // ADM-20, VEN-21 and CLI-03: search establishments by name or related information. Public.
 // GET /api/establishments/search?q=texto
 router.use('/search', searchRoutes);
+
+// Landing page: the most recently created enabled establishments. Public on purpose.
+// GET /api/establishments/recientes?limit=4
+router.get('/recientes', getRecientes);
 
 // HU-06: register an establishment (Admin and Seller).
 // First the JWT is verified (RS-01/RS-06), then the role (RS-04/RS-08).

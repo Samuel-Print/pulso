@@ -1,6 +1,13 @@
+import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '../shared/utils/buttonClasses';
+import type { BusinessStatus } from '../establishments/types';
+import {
+  getRecentEstablishments,
+  type ApiRecentEstablishment
+} from '../establishments/services/recentEstablishmentsService';
+import { formatUpdated } from '../map/utils';
 
 
 
@@ -170,7 +177,7 @@ function Hero() {
               Ver qué está abierto hoy
               <span aria-hidden="true">→</span>
             </Link>
-            <Link to="/comerciantes" className={buttonClasses({ variant: 'outlineDark', size: 'lg' })}>
+            <Link to="/login" className={buttonClasses({ variant: 'outlineDark', size: 'lg' })}>
               Soy comerciante
             </Link>
           </div>
@@ -427,7 +434,7 @@ function ForMerchants() {
           </ol>
 
           <Link
-            to="/registro"
+            to="/login"
             className="mt-10 inline-flex items-center gap-2 rounded-full bg-surface-white px-6 py-3.5 text-sm font-semibold text-brand-borgona transition-colors hover:bg-surface-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             Registrar mi negocio
@@ -443,18 +450,82 @@ function ForMerchants() {
 
 /* ---------- Section 4: Live Businesses ---------- */
 
-// Sample business data used to populate the live activity cards.
-const LIVE_BUSINESSES: {
-  name: string; meta: string; note: string; status: Status; time: string;
-}[] = [
-  { name: 'Café Tertulia', meta: 'Alimentos y café · Centro', note: 'Hoy despachando desde Cuba', status: 'domicilios', time: 'hace 12 min' },
-  { name: 'Sabores del Eje', meta: 'Alimentos y café · Circunvalar', note: 'Hoy en la Circunvalar, hasta las 9 p.m.', status: 'normal', time: 'hace 25 min' },
-  { name: 'Panadería La Espiga', meta: 'Alimentos y café · Cuba', note: 'Horneando desde las 5 a.m.', status: 'normal', time: 'hace 1 h' },
-  { name: 'Floristería Alebrije', meta: 'Flores · Pinares', note: 'Entregas entre 9 a.m. y 5 p.m.', status: 'domicilios', time: 'hace 40 min' }
-];
+// How many of the newest establishments the section shows.
+const LIVE_LIMIT = 4;
 
-// Shows sample businesses and their latest reported operating statuses.
+// The API sends the database status codes; the landing uses its own visual keys.
+const API_TO_LANDING_STATUS: Record<BusinessStatus, Status> = {
+  normal: 'normal',
+  parcial: 'parcial',
+  solo_domicilios: 'domicilios',
+  cerrado_temporalmente: 'cerrado',
+  en_recuperacion: 'recuperacion'
+};
+
+// Shape each card needs, already translated from the API response.
+interface LiveBusiness {
+  id: string;
+  name: string;
+  meta: string;
+  note: string;
+  status: Status;
+  time: string;
+}
+
+// Minutes elapsed since an ISO date (0 when the date is missing or invalid).
+function minutesSince(isoDate: string | null): number {
+  if (!isoDate) return 0;
+  const time = new Date(isoDate).getTime();
+  return Number.isFinite(time) ? Math.max(0, Math.round((Date.now() - time) / 60000)) : 0;
+}
+
+// Translates the API shape into the one the cards use.
+function toLiveBusiness(item: ApiRecentEstablishment): LiveBusiness {
+  return {
+    id: item.id,
+    name: item.nombre,
+    meta: [item.categoria ?? 'Sin categoría', item.barrioSector].filter(Boolean).join(' · '),
+    note: item.descripcion,
+    status: API_TO_LANDING_STATUS[item.estadoNegocio] ?? 'normal',
+    time: formatUpdated(minutesSince(item.actualizadaEn))
+  };
+}
+
+// Placeholder card shown while the establishments are loading.
+function LiveSkeleton() {
+  return (
+    <li aria-hidden="true" className="animate-pulse rounded-3xl border border-brand-line-dark bg-brand-panel p-5">
+      <div className="h-6 w-24 rounded-full bg-brand-line-dark" />
+      <div className="mt-5 h-7 w-3/4 rounded bg-brand-line-dark" />
+      <div className="mt-3 h-4 w-1/2 rounded bg-brand-line-dark" />
+      <div className="mt-6 h-4 w-full rounded bg-brand-line-dark" />
+      <div className="mt-2 h-4 w-2/3 rounded bg-brand-line-dark" />
+    </li>
+  );
+}
+
+// Shows the newest establishments registered in the database and their latest reported status.
 function LiveNow() {
+  const [businesses, setBusinesses] = useState<LiveBusiness[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getRecentEstablishments(LIVE_LIMIT, controller.signal)
+      .then((items) => setBusinesses(items.map(toLiveBusiness)))
+      .catch(() => {
+        // An aborted request (the page was left) is not an error for the person
+        if (!controller.signal.aborted) setFailed(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, []);
+
   return (
     <section id="ahora-mismo" className="bg-brand-night text-on-dark italic">
       <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-14 md:py-24">
@@ -472,34 +543,54 @@ function LiveNow() {
           </Link>
         </div>
 
-        <ul className="mt-14 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {LIVE_BUSINESSES.map((b) => {
-            const s = STATUS[b.status];
-            return (
-              <li
-                key={b.name}
-                className="rounded-3xl border border-brand-line-dark bg-brand-panel p-5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    style={{ ...cssVar('--c', s.color), backgroundColor: s.tint }}
-                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-brand-ink"
-                  >
-                    <span className="size-2 rounded-full bg-(--c)" />
-                    {s.label === 'Solo domicilios' ? 'Domicilios' : s.label}
-                  </span>
-                  <span className="font-mono text-[11px] text-(--text-soft-2)">{b.time}</span>
-                </div>
+        {loading && (
+          <ul className="mt-14 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+            {Array.from({ length: LIVE_LIMIT }, (_, i) => (
+              <LiveSkeleton key={i} />
+            ))}
+          </ul>
+        )}
 
-                <h3 className="mt-5 font-display text-2xl font-bold leading-tight tracking-tight text-white">
-                  {b.name}
-                </h3>
-                <p className="mt-1 text-sm text-(--text-soft-2)">{b.meta}</p>
-                <p className="mt-5 leading-snug text-on-dark">“{b.note}”</p>
-              </li>
-            );
-          })}
-        </ul>
+        {!loading && failed && (
+          <p role="alert" className="mt-14 text-soft">
+            No pudimos cargar los negocios en este momento. Inténtalo de nuevo en unos minutos.
+          </p>
+        )}
+
+        {!loading && !failed && businesses.length === 0 && (
+          <p className="mt-14 text-soft">Aún no hay negocios registrados. ¡Sé el primero!</p>
+        )}
+
+        {!loading && !failed && businesses.length > 0 && (
+          <ul className="mt-14 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {businesses.map((b) => {
+              const s = STATUS[b.status];
+              return (
+                <li
+                  key={b.id}
+                  className="rounded-3xl border border-brand-line-dark bg-brand-panel p-5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      style={{ ...cssVar('--c', s.color), backgroundColor: s.tint }}
+                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-brand-ink"
+                    >
+                      <span className="size-2 rounded-full bg-(--c)" />
+                      {s.label === 'Solo domicilios' ? 'Domicilios' : s.label}
+                    </span>
+                    <span className="font-mono text-[11px] text-(--text-soft-2)">{b.time}</span>
+                  </div>
+
+                  <h3 className="mt-5 font-display text-2xl font-bold leading-tight tracking-tight text-white">
+                    {b.name}
+                  </h3>
+                  <p className="mt-1 text-sm text-(--text-soft-2)">{b.meta}</p>
+                  <p className="mt-5 line-clamp-3 leading-snug text-on-dark">“{b.note}”</p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </section>
   );
