@@ -20,6 +20,7 @@ import ExploreBusinessesPage from "../../establishments/pages/ExploreBusinessesP
 import ExploreBusinessDetailPage from "../../establishments/pages/ExploreBusinessDetailPage";
 import BusinessDetailPage from "../../establishments/pages/BusinessDetailPage";
 import LegalPage from '../../legal/pages/LegalPage';
+import HelpPage from "../../help/pages/HelpPage";
 
 // Temporary screen for seller pages that are not built yet.
 // TODO: replace each <Pendiente /> with the real page component
@@ -70,6 +71,7 @@ export default function AppRoutes() {
         <Route path="/explorar" element={<ExploreBusinessesPage />} />
         <Route path="/explorar/:id" element={<ExploreBusinessDetailPage />} />
         <Route path="/mi-cuenta" element={<MyAccountPage />} />
+        <Route path="/ayuda" element={<HelpPage />} />
         <Route path="/ayuda" element={<Pendiente nombre="Ayuda" />} />
 
         {/* Administrator area: same layout, but only reachable with the administrator role */}
