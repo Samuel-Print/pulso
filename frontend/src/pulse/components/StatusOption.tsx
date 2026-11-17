@@ -34,7 +34,11 @@ export function StatusOption({ option, selected, disabled, onSelect }: StatusOpt
           selected ? theme.ringActive : theme.ringIdle
         )}
       >
-        <span className={cn('size-5 rounded-full', theme.dot)} />
+        {/* The dot blinks; the selected status also gets a halo that grows and fades */}
+        <span className="relative flex size-5">
+          {selected && <span className={cn('status-halo absolute inset-0 rounded-full', theme.dot)} />}
+          <span className={cn('status-blink relative size-5 rounded-full', theme.dot)} />
+        </span>
       </span>
 
       <span className="min-w-0 flex-1">

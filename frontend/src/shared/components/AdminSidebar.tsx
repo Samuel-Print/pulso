@@ -1,12 +1,17 @@
+import { useId } from 'react';
 import { NavLink } from 'react-router-dom';
 import { cn } from '../utils/cn';
+import { SidebarBusinesses } from './SidebarBusinesses';
+import type { SidebarBusiness } from './SidebarBusinesses';
+import { SidebarUser } from './SidebarUser';
 
 // TODO: ajusta las rutas a las definidas en AppRoutes
 const NAV_ITEMS = [
   { to: '/mi-pulso', label: 'Mi pulso' },
   { to: '/admin/estadisticas', label: 'Estadísticas' },
   { to: '/admin/cuentas', label: 'Cuentas' },
-  { to: '/admin/negocios', label: 'Negocios' },
+  // Igual que "Explorar negocios" del comerciante: la misma vista, con opción de tabla o tarjetas
+  { to: '/explorar', label: 'Negocios' },
   { to: '/mis-negocios', label: 'Mis negocios' },
   { to: '/catalogo', label: 'Catálogo con IA' },
   { to: '/canales-de-venta', label: 'Canales de venta' },
@@ -15,29 +20,34 @@ const NAV_ITEMS = [
 ];
 
 interface Props {
+  // Negocios propios del administrador (se muestran igual que en el menú del comerciante)
+  negocios: SidebarBusiness[];
+  // Id del negocio seleccionado (tiene el borde rosa)
+  negocioActivoId?: string;
+  onSelectNegocio?: (id: string) => void;
   // Nombre completo del administrador (se muestra abajo, con sus iniciales en el avatar)
   nombreUsuario: string;
   onLogout: () => void;
   className?: string;
 }
 
-// "Paula Restrepo" -> "PR"
-const iniciales = (nombre: string) =>
-  nombre
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((palabra) => palabra[0]?.toUpperCase() ?? '')
-    .join('');
-
 const sectionLabel = 'mb-3 px-3.5 font-mono text-[10px] uppercase tracking-[0.15em] text-soft-2';
 
 // Menú lateral del administrador. Solo dibuja lo que recibe; los datos y acciones vienen del layout.
-export function AdminSidebar({ nombreUsuario, onLogout, className }: Props) {
+export function AdminSidebar({
+  negocios,
+  negocioActivoId,
+  onSelectNegocio,
+  nombreUsuario,
+  onLogout,
+  className,
+}: Props) {
+  const menuId = useId();
+
   return (
     <aside
       aria-label="Menú de administración"
-      className={cn('flex h-full w-68 shrink-0 flex-col bg-brand-night px-5 py-6 text-on-dark', className)}
+      className={cn('flex h-full w-68 max-w-[85vw] shrink-0 flex-col bg-brand-night px-5 py-6 text-on-dark', className)}
     >
       {/* Logo */}
       <div className="mb-8 flex items-center gap-2.5 font-display text-[26px] font-bold">
@@ -58,9 +68,12 @@ export function AdminSidebar({ nombreUsuario, onLogout, className }: Props) {
         Administración
       </span>
 
+      {/* Negocios del administrador (mismo bloque que el del comerciante) */}
+      <SidebarBusinesses negocios={negocios} negocioActivoId={negocioActivoId} onSelectNegocio={onSelectNegocio} />
+
       {/* Navegación */}
-      <nav aria-labelledby="sidebar-menu">
-        <h2 id="sidebar-menu" className={sectionLabel}>
+      <nav aria-labelledby={menuId} className="mt-8">
+        <h2 id={menuId} className={sectionLabel}>
           Menú
         </h2>
 
@@ -91,28 +104,8 @@ export function AdminSidebar({ nombreUsuario, onLogout, className }: Props) {
         </ul>
       </nav>
 
-      {/* Usuario: empujado al fondo con mt-auto */}
-      <div className="mt-auto flex items-center gap-3 border-t border-brand-line-dark pt-5">
-        <span
-          aria-hidden="true"
-          className="flex size-10.5 shrink-0 items-center justify-center rounded-full bg-brand-panel-2 text-sm font-bold text-on-dark"
-        >
-          {iniciales(nombreUsuario)}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-on-dark">{nombreUsuario}</p>
-          <p className="text-xs text-soft-2">
-            <button
-              type="button"
-              onClick={onLogout}
-              className="transition-colors hover:text-on-dark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
-            >
-              Salir
-            </button>
-            {' · Administradora'}
-          </p>
-        </div>
-      </div>
+      {/* Usuario: mismo bloque que el del comerciante, empujado al fondo con mt-auto */}
+      <SidebarUser nombre={nombreUsuario} onLogout={onLogout} />
     </aside>
   );
 }
