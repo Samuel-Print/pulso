@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import RegisterEstablishmentPage from "../../establishments/pages/RegisterEstablishmentPage";
 import EditEstablishmentPage from "../../establishments/pages/EditEstablishmentPage";
 import LandingPage from "../../pages/LandingPage";
@@ -82,7 +82,8 @@ export default function AppRoutes() {
           <Route path="/admin/cuentas" element={<AccountsPage />} />
           {/* TODO: replace each <Pendiente /> with the real page component */}
           <Route path="/admin/estadisticas" element={<Pendiente nombre="Estadísticas" />} />
-          <Route path="/admin/negocios" element={<Pendiente nombre="Negocios" />} />
+          {/* "Negocios" del administrador usa la misma vista que "Explorar negocios" del comerciante */}
+          <Route path="/admin/negocios" element={<Navigate to="/explorar" replace />} />
         </Route>
       </Route>
     </Routes>

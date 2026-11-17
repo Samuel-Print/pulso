@@ -93,7 +93,17 @@ export function SellerLayout() {
   const sidebar = (
     <>
       {esAdmin ? (
-        <AdminSidebar nombreUsuario={session.usuario.nombreCompleto} onLogout={handleLogout} className="overflow-y-auto" />
+        <AdminSidebar
+          negocios={negociosSidebar}
+          negocioActivoId={negocioActivoId}
+          onSelectNegocio={(id) => {
+            setNegocioElegidoId(id);
+            cerrarMenu();
+          }}
+          nombreUsuario={session.usuario.nombreCompleto}
+          onLogout={handleLogout}
+          className="overflow-y-auto"
+        />
       ) : (
         <SellerSidebar
           negocios={negociosSidebar}

@@ -24,7 +24,7 @@ export function CitizenPreview({ business, now }: CitizenPreviewProps) {
         <span
           className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-brand-ink', theme.tint)}
         >
-          <span aria-hidden="true" className={cn('size-2.5 rounded-full', theme.dot)} />
+          <span aria-hidden="true" className={cn('status-blink size-2.5 rounded-full', theme.dot)} />
           {statusLabel(business.estadoNegocio)}
         </span>
         <span className="font-mono text-xs text-mute">{timeAgo(business.actualizadoEn, now)}</span>
