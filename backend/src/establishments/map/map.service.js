@@ -5,7 +5,7 @@ const { tieneUbicacionValida, aFormatoMapa } = require('./map.utils');
 // Solo estos campos salen de la base de datos: propietarioId, correo y nit no se piden.
 const CAMPOS_MAPA =
   'nombre descripcion categoriaId direccion barrioSector zona telefono horario ' +
-  'estadoAtencion estadoNegocio ubicacion redesSociales canalesVenta ' +
+  'estadoAtencion estadoNegocio mensajePulso ubicacion redesSociales canalesVenta ' +
   'ultimaActualizacionPulso fechaActualizacion';
 
 // RF-CLI-13 / CLI-06: establecimientos para el mapa.

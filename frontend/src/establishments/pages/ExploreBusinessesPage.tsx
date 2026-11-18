@@ -5,8 +5,11 @@ import { ArrowRightIcon, SearchIcon } from '../../shared/components/icons';
 import { cn } from '../../shared/utils/cn';
 import { parseApiError } from '../../shared/utils/apiError';
 import { clearSession } from '../../auth/services/authStorage';
+import { ExploreBusinessesCards } from '../components/ExploreBusinessesCards';
 import { ExploreBusinessesTable } from '../components/ExploreBusinessesTable';
 import { ExploreFilterSelect } from '../components/ExploreFilterSelect';
+import { ExploreViewToggle } from '../components/ExploreViewToggle';
+import type { ExploreView } from '../components/ExploreViewToggle';
 import { ATTENTION_STATUS_OPTIONS, BUSINESS_STATUS_OPTIONS, ZONE_OPTIONS } from '../constants';
 import { exploreBusinesses, listCategoryOptions } from '../services/establishmentService';
 import type { Category, ExploreBusiness } from '../types';
@@ -27,6 +30,17 @@ interface Filters {
 
 const NO_FILTERS: Filters = { categoria: '', zona: '', estadoAtencion: '', estadoNegocio: '' };
 
+// The chosen view (table or cards) is remembered in the browser
+const VIEW_KEY = 'pulso_explore_view';
+
+function readStoredView(): ExploreView {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'cards' ? 'cards' : 'table';
+  } catch {
+    return 'table';
+  }
+}
+
 // Every enabled business of the platform, for other merchants to get to know. Read only: no edit, no disable.
 // Route: /explorar
 export default function ExploreBusinessesPage() {
@@ -41,6 +55,17 @@ export default function ExploreBusinessesPage() {
   const [result, setResult] = useState<Result | null>(null);
   // Page shown (starts at 1 and goes back to 1 every time the search or a filter changes)
   const [page, setPage] = useState(1);
+  // How the businesses are drawn: table (default) or cards
+  const [view, setView] = useState<ExploreView>(readStoredView);
+
+  const changeView = (next: ExploreView) => {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      // Without storage the choice just is not remembered
+    }
+  };
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -123,6 +148,10 @@ export default function ExploreBusinessesPage() {
 
   const retry = () => setAttempt((n) => n + 1);
 
+  const emptyMessage = hasActiveFilters
+    ? 'No encontramos negocios con esos filtros.'
+    : 'Todavía no hay negocios registrados.';
+
   const categoryOptions = categories.map((item) => ({ value: item.id, label: item.nombre }));
 
   return (
@@ -189,9 +218,12 @@ export default function ExploreBusinessesPage() {
             Limpiar filtros
           </button>
         )}
+
+        {/* Table / cards: pushed to the right of the row */}
+        <ExploreViewToggle value={view} onChange={changeView} className="sm:ml-auto" />
       </div>
 
-      {loading && <ExploreSkeleton />}
+      {loading && <ExploreSkeleton view={view} />}
 
       {failure && (
         <div className="flex flex-col items-start gap-3">
@@ -206,13 +238,19 @@ export default function ExploreBusinessesPage() {
 
       {current && !failure && (
         <>
-          <ExploreBusinessesTable
-            businesses={items}
-            onView={(business) => navigate(`/explorar/${business.id}`)}
-            emptyMessage={
-              hasActiveFilters ? 'No encontramos negocios con esos filtros.' : 'Todavía no hay negocios registrados.'
-            }
-          />
+          {view === 'table' ? (
+            <ExploreBusinessesTable
+              businesses={items}
+              onView={(business) => navigate(`/explorar/${business.id}`)}
+              emptyMessage={emptyMessage}
+            />
+          ) : (
+            <ExploreBusinessesCards
+              businesses={items}
+              onView={(business) => navigate(`/explorar/${business.id}`)}
+              emptyMessage={emptyMessage}
+            />
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-mute" aria-live="polite">
@@ -237,8 +275,32 @@ export default function ExploreBusinessesPage() {
   );
 }
 
-// Gray placeholders with the shape of the table while the businesses load
-function ExploreSkeleton() {
+// Gray placeholders with the shape of the chosen view while the businesses load
+function ExploreSkeleton({ view }: { view: ExploreView }) {
+  if (view === 'cards') {
+    return (
+      <ul aria-hidden="true" className="grid animate-pulse gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {[0, 1, 2, 3, 4, 5].map((card) => (
+          <li key={card} className="flex flex-col gap-4 rounded-2xl border border-line-default bg-surface-white p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="h-6 w-32 rounded-full bg-surface-chip" />
+              <div className="h-3 w-16 rounded bg-surface-chip" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <div className="h-5 w-3/4 rounded bg-surface-chip" />
+              <div className="h-3 w-1/3 rounded bg-surface-chip" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="h-8 rounded bg-surface-chip" />
+              <div className="h-8 rounded bg-surface-chip" />
+            </div>
+            <div className="h-10 w-full rounded-full bg-surface-chip" />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <div
       aria-hidden="true"

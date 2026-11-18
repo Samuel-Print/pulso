@@ -1,4 +1,3 @@
-
 /* Landing page animations. All animations are disabled when the user prefers reduced motion. */
 
 /* Rotates the decorative business status orbits. */
@@ -112,5 +111,49 @@
   .heartbeat-line-left,
   .heartbeat-line-right {
     transform: scaleX(1);
+  }
+}
+
+
+/* Status dots (Mi pulso): soft blink, like a live indicator. */
+@keyframes status-blink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}
+
+/* Halo that grows and fades around the dot of the selected status. */
+@keyframes status-halo {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+.status-blink {
+  animation: status-blink 1.8s ease-in-out infinite;
+}
+
+.status-halo {
+  animation: status-halo 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-blink,
+  .status-halo {
+    animation: none;
   }
 }

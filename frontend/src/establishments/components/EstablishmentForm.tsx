@@ -1,17 +1,27 @@
 import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   ATTENTION_STATUS_OPTIONS,
   EMPTY_FORM_VALUES,
   LIMITS,
   ZONE_OPTIONS
 } from '../constants';
-import { createEstablishment, getCategories } from '../services/establishmentService';
-import type { BusinessStatus, Category, EstablishmentFormValues, FormErrors, SalesChannelType, TextFieldName } from '../types';
-import { buildPayload, validateEstablishmentForm } from '../validation';
+import { createEstablishment, getCategories, updateEstablishment } from '../services/establishmentService';
+import type {
+  BusinessStatus,
+  Category,
+  EstablishmentFormValues,
+  FormErrors,
+  OwnBusinessDetail,
+  SalesChannelType,
+  TextFieldName
+} from '../types';
+import { buildPayload, businessToFormValues, hasFormChanges, validateEstablishmentForm } from '../validation';
 import { Button, Input, Message, Select, Textarea } from '../../shared/components';
 import { parseApiError } from '../../shared/utils/apiError';
+import { clearSession } from '../../auth/services/authStorage';
 import { BusinessStatusField } from './BusinessStatusField';
 import { EstablishmentPreview } from './EstablishmentPreview';
 import { SalesChannelsField } from './SalesChannelsField';
@@ -65,8 +75,19 @@ function FormCard({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function EstablishmentForm() {
-  const [values, setValues] = useState<EstablishmentFormValues>(EMPTY_FORM_VALUES);
+interface EstablishmentFormProps {
+  // When present the form works in edit mode: it opens filled with this business and saves with PATCH.
+  // Without it, it is the registration form.
+  business?: OwnBusinessDetail;
+  // Edit mode only: called with the business name once the changes were saved
+  onSaved?: (name: string) => void;
+}
+
+export function EstablishmentForm({ business, onSaved }: EstablishmentFormProps = {}) {
+  const navigate = useNavigate();
+  // Values of the stored business (plus what the form cannot show but must keep); computed once
+  const [initial] = useState(() => (business ? businessToFormValues(business) : null));
+  const [values, setValues] = useState<EstablishmentFormValues>(() => initial?.values ?? EMPTY_FORM_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -137,6 +158,15 @@ export function EstablishmentForm() {
     event.preventDefault();
     setFeedback(null);
 
+    // Edit mode: if nothing was modified there is nothing to save, so warn instead of sending a request
+    if (business && initial && !hasFormChanges(values, initial.values)) {
+      const text = 'Debes modificar al menos un dato del negocio antes de guardar.';
+      setErrors({});
+      setFeedback({ variant: 'warning', text });
+      toast.warning('No hay cambios para guardar', { description: text });
+      return;
+    }
+
     // The same rules as the API run first, so most mistakes never need a request
     const clientErrors = validateEstablishmentForm(values);
     if (Object.keys(clientErrors).length > 0) {
@@ -150,11 +180,23 @@ export function EstablishmentForm() {
     setSubmitting(true);
 
     try {
-      const response = await createEstablishment(buildPayload(values));
-      setCreatedName(response.establecimiento?.nombre ?? values.nombre.trim());
-      setValues(EMPTY_FORM_VALUES);
+      if (business) {
+        const response = await updateEstablishment(business._id, buildPayload(values, initial?.meta));
+        onSaved?.(response.establecimiento?.nombre ?? values.nombre.trim());
+      } else {
+        const response = await createEstablishment(buildPayload(values));
+        setCreatedName(response.establecimiento?.nombre ?? values.nombre.trim());
+        setValues(EMPTY_FORM_VALUES);
+      }
     } catch (error) {
       const parsed = parseApiError(error);
+
+      // The session expired while the person was editing
+      if (business && parsed.status === 401) {
+        clearSession();
+        navigate('/login', { replace: true });
+        return;
+      }
 
       // Field errors reported by the API (validation, unknown category, duplicated name)
       const serverErrors: FormErrors = {};
@@ -195,7 +237,14 @@ export function EstablishmentForm() {
   }
 
   const categoryOptions = categories.map((category) => ({ value: category.id, label: category.nombre }));
-  const selectedCategory = categories.find((category) => category.id === values.categoriaId)?.nombre ?? '';
+
+  // Edit mode: the current category is always selectable, even while the list loads or if it is no longer
+  // offered for new businesses, so opening the form never blanks it
+  if (business?.categoriaId && business.categoria && !categoryOptions.some((o) => o.value === business.categoriaId)) {
+    categoryOptions.unshift({ value: business.categoriaId, label: business.categoria });
+  }
+
+  const selectedCategory = categoryOptions.find((option) => option.value === values.categoriaId)?.label ?? '';
 
   return (
     <form
@@ -326,18 +375,20 @@ export function EstablishmentForm() {
         />
 
         <Button type="submit" variant="accent" size="lg" fullWidth loading={submitting}>
-          {submitting ? 'Guardando...' : 'Guardar negocio'}
+          {submitting ? 'Guardando...' : business ? 'Guardar cambios' : 'Guardar negocio'}
         </Button>
 
         <Link
-          to="/"
+          to={business ? '/mis-negocios' : '/'}
           className="inline-flex h-12 items-center justify-center rounded-full border border-line-border text-base font-semibold text-brand-ink hover:bg-surface-chip"
         >
           Cancelar
         </Link>
 
         <p className="text-sm text-mute">
-          Podrás editar la información y cambiar el estado de tu negocio cuando quieras.
+          {business
+            ? 'Si cambias la dirección o el barrio, volveremos a ubicar tu negocio en el mapa.'
+            : 'Podrás editar la información y cambiar el estado de tu negocio cuando quieras.'}
         </p>
       </aside>
     </form>

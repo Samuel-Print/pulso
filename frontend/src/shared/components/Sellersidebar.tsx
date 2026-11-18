@@ -1,11 +1,12 @@
+import { useId } from 'react';
 import { NavLink } from 'react-router-dom';
-import { BUSINESS_STATUS_OPTIONS, BUSINESS_STATUS_STYLES } from '../../establishments/constants';
-import type { BusinessStatus } from '../../establishments/types';
 import { cn } from '../utils/cn';
+import { SidebarBusinesses } from './SidebarBusinesses';
+import type { SidebarBusiness } from './SidebarBusinesses';
+import { SidebarUser } from './SidebarUser';
 
-// Text of each status (same codes the API stores and the establishment form uses)
-const statusLabel = (status: BusinessStatus) =>
-  BUSINESS_STATUS_OPTIONS.find((option) => option.value === status)?.label ?? status;
+// Kept here so the existing imports of this type keep working
+export type { SidebarBusiness } from './SidebarBusinesses';
 
 // Menu entries. TODO: adjust the paths to the ones defined in AppRoutes
 const NAV_ITEMS = [
@@ -18,13 +19,6 @@ const NAV_ITEMS = [
   { to: '/ayuda', label: 'Ayuda' },
 ];
 
-// Business shown in the "Mis negocios hoy" cards
-export interface SidebarBusiness {
-  id: string;
-  nombre: string;
-  estado: BusinessStatus;
-}
-
 interface Props {
   // Businesses of the signed-in seller
   negocios: SidebarBusiness[];
@@ -36,15 +30,6 @@ interface Props {
   onLogout: () => void;
   className?: string;
 }
-
-// "Marta Londoño" -> "ML": first letter of the first two words
-const iniciales = (nombre: string) =>
-  nombre
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((palabra) => palabra[0]?.toUpperCase() ?? '')
-    .join('');
 
 // Small uppercase label that titles each section of the sidebar
 const sectionLabel = 'mb-3 font-mono text-[10px] uppercase tracking-[0.15em] text-soft-2';
@@ -59,10 +44,12 @@ export function SellerSidebar({
   onLogout,
   className,
 }: Props) {
+  const gestionarId = useId();
+
   return (
     <aside
       aria-label="Menú del comerciante"
-      className={cn('flex h-full w-68 shrink-0 flex-col bg-brand-night px-5 py-6 text-on-dark', className)}
+      className={cn('flex h-full w-68 max-w-[85vw] shrink-0 flex-col bg-brand-night px-5 py-6 text-on-dark', className)}
     >
       {/* Logo */}
       <div className="mb-8 flex items-center gap-2.5 font-display text-[26px] font-bold">
@@ -79,47 +66,11 @@ export function SellerSidebar({
       </div>
 
       {/* Today's businesses */}
-      <section aria-labelledby="sidebar-negocios">
-        <h2 id="sidebar-negocios" className={sectionLabel}>
-          Mis negocios hoy
-        </h2>
-
-        {negocios.length === 0 ? (
-          <p className="text-sm text-soft-2">Aún no registras negocios.</p>
-        ) : (
-          <ul className="flex flex-col gap-2.5">
-            {negocios.map((negocio) => {
-              const activo = negocio.id === negocioActivoId;
-              const dot = BUSINESS_STATUS_STYLES[negocio.estado].dot;
-
-              return (
-                <li key={negocio.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectNegocio?.(negocio.id)}
-                    aria-current={activo ? 'true' : undefined}
-                    className={cn(
-                      'flex w-full items-center gap-3 rounded-xl border bg-brand-panel px-3.5 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent',
-                      activo ? 'border-brand-accent bg-brand-panel-2' : 'border-brand-line-dark hover:border-line-dark-2'
-                    )}
-                  >
-                    {/* Status dot (decorative: the status text next to it says the same) */}
-                    <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', dot)} />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold text-on-dark">{negocio.nombre}</span>
-                      <span className="block truncate text-xs text-soft-2">{statusLabel(negocio.estado)}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+      <SidebarBusinesses negocios={negocios} negocioActivoId={negocioActivoId} onSelectNegocio={onSelectNegocio} />
 
       {/* Navigation */}
-      <nav aria-labelledby="sidebar-gestionar" className="mt-8">
-        <h2 id="sidebar-gestionar" className={sectionLabel}>
+      <nav aria-labelledby={gestionarId} className="mt-8">
+        <h2 id={gestionarId} className={sectionLabel}>
           Gestionar
         </h2>
 
@@ -145,25 +96,8 @@ export function SellerSidebar({
         </ul>
       </nav>
 
-      {/* User: pushed to the bottom by mt-auto */}
-      <div className="mt-auto flex items-center gap-3 pt-6">
-        <span
-          aria-hidden="true"
-          className="flex size-10.5 shrink-0 items-center justify-center rounded-full bg-brand-accent text-sm font-bold text-brand-ink"
-        >
-          {iniciales(nombreUsuario)}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-on-dark">{nombreUsuario}</p>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="text-xs text-soft-2 transition-colors hover:text-on-dark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
-          >
-            Salir
-          </button>
-        </div>
-      </div>
+      {/* User: pushed to the bottom by mt-auto (same block as the administrator's) */}
+      <SidebarUser nombre={nombreUsuario} onLogout={onLogout} />
     </aside>
   );
 }

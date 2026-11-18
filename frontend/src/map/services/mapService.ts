@@ -45,6 +45,7 @@ export function toMapEstablishment(item: ApiMapEstablishment): MapEstablishment 
     zona: item.barrioSector,
     sector: item.direccion,
     estadoNegocio: item.estadoNegocio,
+    mensajeDelDia: item.mensajePulso?.trim() || undefined,
     descripcion: item.descripcion,
     horario: item.horario,
     telefono: item.telefono,
@@ -62,4 +63,11 @@ export function toMapEstablishment(item: ApiMapEstablishment): MapEstablishment 
 export async function getMapEstablishments(signal?: AbortSignal): Promise<MapEstablishment[]> {
   const { data } = await api.get<ApiMapResponse>(MAP_URL, { signal });
   return (data.establecimientos ?? []).map(toMapEstablishment);
+}
+
+// One public business, for screens that open on their own URL (e.g. the mini-store).
+// The map list is the public source of establishments, so it is searched by id. Returns null if not found
+export async function getMapEstablishment(id: string, signal?: AbortSignal): Promise<MapEstablishment | null> {
+  const list = await getMapEstablishments(signal);
+  return list.find((item) => item.id === id) ?? null;
 }

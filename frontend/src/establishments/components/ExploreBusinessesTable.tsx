@@ -1,7 +1,7 @@
-import { formatUpdated } from '../../map/utils';
 import { getStatusLabel } from '../../map/constants';
 import { cn } from '../../shared/utils/cn';
 import { ATTENTION_STATUS_OPTIONS, BUSINESS_STATUS_STYLES, ZONE_OPTIONS } from '../constants';
+import { labelOf, updatedText } from '../exploreFormat';
 import type { ExploreBusiness } from '../types';
 
 interface ExploreBusinessesTableProps {
@@ -13,17 +13,6 @@ interface ExploreBusinessesTableProps {
 }
 
 const COLUMNS = ['Negocio', 'Categoría', 'Zona', 'Atención', 'Estado del negocio', 'Actualizado'];
-
-const labelOf = <T extends string>(options: { value: T; label: string }[], value: T) =>
-  options.find((option) => option.value === value)?.label ?? value;
-
-// "hace 12 min", "hace 3 h"... or "—" when the date is missing or broken
-function updatedText(iso: string | null): string {
-  if (!iso) return '—';
-  const time = new Date(iso).getTime();
-  if (Number.isNaN(time)) return '—';
-  return formatUpdated(Math.max(0, Math.round((Date.now() - time) / 60000)));
-}
 
 // Read-only list of the businesses of the platform: the only action is "Ver"
 export function ExploreBusinessesTable({ businesses, onView, emptyMessage }: ExploreBusinessesTableProps) {

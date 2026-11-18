@@ -10,10 +10,13 @@ const {
   vincularCanalesVenta,
   updateEstablishment
 } = require('./establishment.controller');
+const { listCategories } = require('./category.controller');
 const mapRoutes = require('./map/map.routes');
 const searchRoutes = require('./search/search.routes');
+const { getRecientes } = require('./recent/recent.controller');
 const { filtrarEstablecimientos } = require('./filter/filter.controller');
 const { explorarEstablecimientos, verNegocioExplorar } = require('./explore/explore.controller');
+const pulseRoutes = require('./pulse/pulse.routes');
 
 const router = express.Router();
 
@@ -21,9 +24,17 @@ const router = express.Router();
 // GET /api/establishments/map and GET /api/establishments/map/:id
 router.use('/map', mapRoutes);
 
+// "Mi pulso": save the status and the note, and read the history of a business
+// PUT /api/establishments/propios/:id/pulso and GET /api/establishments/propios/:id/pulsos
+router.use('/propios', pulseRoutes);
+
 // ADM-20, VEN-21 and CLI-03: search establishments by name or related information. Public.
 // GET /api/establishments/search?q=texto
 router.use('/search', searchRoutes);
+
+// Landing page: the most recently created enabled establishments. Public on purpose.
+// GET /api/establishments/recientes?limit=4
+router.get('/recientes', getRecientes);
 
 // HU-06: register an establishment (Admin and Seller).
 // First the JWT is verified (RS-01/RS-06), then the role (RS-04/RS-08).
@@ -39,6 +50,10 @@ router.post(
 // the login puts in the JWT) while the POST above uses authorizeRoles
 // (claim "role", uppercase). Pending team decision on a single role middleware.
 const rolesGestion = verifyRole('vendedor', 'administrador');
+
+// Active categories for the selector of the establishment form (HU-06).
+// GET /api/establishments/categories
+router.get('/categories', verifyToken, rolesGestion, listCategories);
 
 // HU-17 / ADM-17 / VEN-18: link or update sales channels on an owned establishment.
 // PUT /api/establishments/propios/:id/canales-venta

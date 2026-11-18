@@ -1,14 +1,19 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import RegisterEstablishmentPage from "../../establishments/pages/RegisterEstablishmentPage";
+import EditEstablishmentPage from "../../establishments/pages/EditEstablishmentPage";
 import LandingPage from "../../pages/LandingPage";
 import MyAccountPage from "../../account/pages/MyAccountPage";
 import LoginPage  from '../../auth/pages/LoginPage';
 import RecoverPasswordPage from '../../auth/pages/RecoverPasswordPage';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { SellerLayout } from '../layouts/SellerLayout';
+import { RequireAdmin } from '../layouts/RequireAdmin';
+import AccountsPage from "../../users/pages/AccountsPage";
 import { AdminLayout } from '../layouts/AdminLayout';
 import StatisticsPage from '../../statistics/pages/StatisticsPage';
 import DiscoverPage from '../../map/pages/DiscoverPage';
+import MiniStorePage from '../../map/pages/MiniStorePage';
 import ManualProductPage from "../../catalog/pages/ManualProductPage";
 import EditProductPage from "../../catalog/pages/EditProductPage";
 import CatalogPage from "../../catalog/pages/CatalogPage";
@@ -19,6 +24,8 @@ import ExploreBusinessesPage from "../../establishments/pages/ExploreBusinessesP
 import ExploreBusinessDetailPage from "../../establishments/pages/ExploreBusinessDetailPage";
 import BusinessDetailPage from "../../establishments/pages/BusinessDetailPage";
 import LegalPage from '../../legal/pages/LegalPage';
+import HelpPage from "../../help/pages/HelpPage";
+import PulsePage from '../../pulse/pages/PulsePage';
 
 // Temporary screen for seller pages that are not built yet.
 // TODO: replace each <Pendiente /> with the real page component
@@ -38,6 +45,8 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/recuperar-contrasena" element={<RecoverPasswordPage />} />
       <Route path="/descubrir" element={<DiscoverPage />} />
+      {/* Full screen mini-store of a business (opened from the detail panel of the map) */}
+      <Route path="/descubrir/:id/mini-tienda" element={<MiniStorePage />} />
 
       {/* Public area: Navbar + Footer */}
       <Route element={<PublicLayout />}>
@@ -56,11 +65,11 @@ export default function AppRoutes() {
         <Route path="/establecimientos/registrar" element={<RegisterEstablishmentPage />} />
 
         {/* Sidebar sections (same paths as NAV_ITEMS in Sellersidebar.tsx) */}
-        <Route path="/mi-pulso" element={<Pendiente nombre="Mi pulso" />} />
+        <Route path="/mi-pulso" element={<PulsePage />} />
         <Route path="/mis-negocios" element={<MyBusinessesPage />} />
         <Route path="/mis-negocios/:id" element={<BusinessDetailPage />} />
-        {/* TODO: edit page (the API already has PATCH /establishments/propios/:id) */}
-        <Route path="/mis-negocios/:id/editar" element={<Pendiente nombre="Editar negocio" />} />
+        {/* Edit a business: same form as the registration, filled with the stored data */}
+        <Route path="/mis-negocios/:id/editar" element={<EditEstablishmentPage />} />
         <Route path="/catalogo" element={<CatalogPage />} />
         <Route path="/catalogo/manual" element={<ManualProductPage />} />
         <Route path="/catalogo/borrador" element={<ReviewDraftPage />} />
@@ -69,7 +78,16 @@ export default function AppRoutes() {
         <Route path="/explorar" element={<ExploreBusinessesPage />} />
         <Route path="/explorar/:id" element={<ExploreBusinessDetailPage />} />
         <Route path="/mi-cuenta" element={<MyAccountPage />} />
-        <Route path="/ayuda" element={<Pendiente nombre="Ayuda" />} />
+        <Route path="/ayuda" element={<HelpPage />} />
+
+        {/* Administrator area: same layout, but only reachable with the administrator role */}
+        <Route element={<RequireAdmin />}>
+          <Route path="/admin/cuentas" element={<AccountsPage />} />
+          {/* TODO: replace each <Pendiente /> with the real page component */}
+          <Route path="/admin/estadisticas" element={<Pendiente nombre="Estadísticas" />} />
+          {/* "Negocios" del administrador usa la misma vista que "Explorar negocios" del comerciante */}
+          <Route path="/admin/negocios" element={<Navigate to="/explorar" replace />} />
+        </Route>
       </Route>
 
       {/* Administrator area: AdminSidebar. Only reachable with an administrator session */}

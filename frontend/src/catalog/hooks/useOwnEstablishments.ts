@@ -31,8 +31,10 @@ export function useOwnEstablishments(enabled = true) {
     };
   }, [enabled, attempt]);
 
+  // Asks the API again. When the list is already on screen it is kept while the new answer arrives,
+  // so the sidebar does not flash "no businesses" each time something changes (e.g. a new pulso)
   const retry = useCallback(() => {
-    setState({ status: 'loading' });
+    setState((current) => (current.status === 'ready' ? current : { status: 'loading' }));
     setAttempt((n) => n + 1);
   }, []);
 

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const Pulse = require('./pulse/pulse.model');
 const {
   ZONES,
   ATTENTION_STATUSES,
@@ -70,6 +71,9 @@ const establishmentSchema = new mongoose.Schema(
     redesSociales: { type: [socialNetworkSchema], default: [] },
     estadoAtencion: { type: String, required: true, enum: ATTENTION_STATUSES },
     estadoNegocio: { type: String, required: true, enum: BUSINESS_STATUSES },
+    // Short note for the clients ("Hoy despachando desde el centro"), written in "Mi pulso".
+    // It must be in the schema: Mongoose silently drops any field that is not declared here
+    mensajePulso: { type: String, trim: true, maxlength: 140, default: '' },
     // Date of the last update of the business status (the "pulso")
     ultimaActualizacionPulso: { type: Date },
     // Optional: an establishment without location simply does not appear on the map (CLI-06)
@@ -84,6 +88,28 @@ const establishmentSchema = new mongoose.Schema(
     toJSON: { versionKey: false }
   }
 );
+
+// The history of pulsos ("Historial de pulsos" in Mi pulso) is written here, so EVERY way of
+// setting the business status leaves a row: registering the business, editing it and the pulso itself
+establishmentSchema.pre('save', async function markPulse() {
+  this.$locals.registrarPulso = this.isNew || this.isModified('estadoNegocio');
+});
+
+establishmentSchema.post('save', async function writePulse(doc) {
+  if (!doc.$locals.registrarPulso) return;
+  doc.$locals.registrarPulso = false;
+
+  try {
+    await Pulse.create({
+      establecimientoId: doc._id,
+      estadoNegocio: doc.estadoNegocio,
+      mensaje: doc.mensajePulso ?? ''
+    });
+  } catch (error) {
+    // The history is secondary: the business was already saved, so the request must not fail
+    console.error('No se pudo guardar el historial del pulso:', error.message);
+  }
+});
 
 module.exports =
   mongoose.models.Establishment ||

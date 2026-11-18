@@ -23,7 +23,7 @@ export function Footer() {
           <Link to="/terminos" className="text-sm text-soft transition-colors hover:text-brand-accent">
             Términos y condiciones
           </Link>
-          <Link to="/tratamiento-de-datos" className="text-sm text-soft transition-colors hover:text-brand-accent">
+          <Link to="/privacidad" className="text-sm text-soft transition-colors hover:text-brand-accent">
             Tratamiento de datos
           </Link>
         </nav>

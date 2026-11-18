@@ -1,44 +1,56 @@
+import { useId } from 'react';
 import { NavLink } from 'react-router-dom';
 import { cn } from '../utils/cn';
+import { SidebarBusinesses } from './SidebarBusinesses';
+import type { SidebarBusiness } from './SidebarBusinesses';
+import { SidebarUser } from './SidebarUser';
 
-// Menu entries of the administrator panel (paths are the ones declared in AppRoutes)
+// TODO: ajusta las rutas a las definidas en AppRoutes
 const NAV_ITEMS = [
+  { to: '/mi-pulso', label: 'Mi pulso' },
   { to: '/admin/estadisticas', label: 'Estadísticas' },
   { to: '/admin/cuentas', label: 'Cuentas' },
-  { to: '/admin/negocios', label: 'Negocios' },
-  { to: '/admin/mis-negocios', label: 'Mis negocios' },
-  { to: '/admin/catalogo', label: 'Catálogo con IA' },
-  { to: '/admin/canales-de-venta', label: 'Canales de venta' },
-  { to: '/admin/mi-cuenta', label: 'Mi cuenta' },
-  { to: '/admin/ayuda', label: 'Ayuda' }
+  // Igual que "Explorar negocios" del comerciante: la misma vista, con opción de tabla o tarjetas
+  { to: '/explorar', label: 'Negocios' },
+  { to: '/mis-negocios', label: 'Mis negocios' },
+  { to: '/catalogo', label: 'Catálogo con IA' },
+  { to: '/canales-de-venta', label: 'Canales de venta' },
+  { to: '/mi-cuenta', label: 'Mi cuenta' },
+  { to: '/ayuda', label: 'Ayuda' },
 ];
 
 interface Props {
-  // Full name of the signed-in administrator (shown at the bottom, with its initials in the avatar)
+  // Negocios propios del administrador (se muestran igual que en el menú del comerciante)
+  negocios: SidebarBusiness[];
+  // Id del negocio seleccionado (tiene el borde rosa)
+  negocioActivoId?: string;
+  onSelectNegocio?: (id: string) => void;
+  // Nombre completo del administrador (se muestra abajo, con sus iniciales en el avatar)
   nombreUsuario: string;
   onLogout: () => void;
   className?: string;
 }
 
-// "Admin Pulso" -> "AP": first letter of the first two words
-const iniciales = (nombre: string) =>
-  nombre
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((palabra) => palabra[0]?.toUpperCase() ?? '')
-    .join('');
+const sectionLabel = 'mb-3 px-3.5 font-mono text-[10px] uppercase tracking-[0.15em] text-soft-2';
 
-// Side menu for a signed-in administrator: logo, role tag, navigation and user.
-// It only draws what it receives; the data and the actions come from the parent layout
-export function AdminSidebar({ nombreUsuario, onLogout, className }: Props) {
+// Menú lateral del administrador. Solo dibuja lo que recibe; los datos y acciones vienen del layout.
+export function AdminSidebar({
+  negocios,
+  negocioActivoId,
+  onSelectNegocio,
+  nombreUsuario,
+  onLogout,
+  className,
+}: Props) {
+  const menuId = useId();
+
   return (
     <aside
-      aria-label="Menú del administrador"
-      className={cn('flex h-full w-72 shrink-0 flex-col gap-1.5 bg-brand-night px-5 py-5.5 text-on-dark', className)}
+      aria-label="Menú de administración"
+      className={cn('flex h-full w-68 max-w-[85vw] shrink-0 flex-col bg-brand-night px-5 py-6 text-on-dark', className)}
     >
       {/* Logo */}
-      <div className="flex items-center gap-2 font-display text-[28px] leading-[normal] font-bold tracking-[-0.03em] text-surface-white">
+      <div className="mb-8 flex items-center gap-2.5 font-display text-[26px] font-bold">
         <svg width="30" height="20" viewBox="0 0 34 22" fill="none" aria-hidden="true" className="text-brand-accent">
           <path
             d="M1 11h8l3-8 5 16 4-12 2 4h10"
@@ -51,61 +63,49 @@ export function AdminSidebar({ nombreUsuario, onLogout, className }: Props) {
         pulso
       </div>
 
-      {/* Role tag */}
-      <span className="self-start rounded-full bg-brand-panel-2 px-2.5 py-1 font-mono text-[10.5px] leading-[normal] tracking-[0.08em] text-brand-accent">
-        ADMINISTRADOR
+      {/* Etiqueta de rol */}
+      <span className="mb-7 self-start rounded-full border border-brand-line-dark px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-soft">
+        Administración
       </span>
 
-      {/* Navigation. mt-6 plus the sidebar gap leave the 30px between the role tag and the menu label */}
-      <nav aria-labelledby="admin-sidebar-administrar" className="mt-6 flex flex-col gap-1.5">
-        <h2
-          id="admin-sidebar-administrar"
-          className="font-mono text-[11px] leading-[normal] uppercase tracking-[0.08em] text-mute"
-        >
-          Administrar
+      {/* Negocios del administrador (mismo bloque que el del comerciante) */}
+      <SidebarBusinesses negocios={negocios} negocioActivoId={negocioActivoId} onSelectNegocio={onSelectNegocio} />
+
+      {/* Navegación */}
+      <nav aria-labelledby={menuId} className="mt-8">
+        <h2 id={menuId} className={sectionLabel}>
+          Menú
         </h2>
 
-        <ul className="flex flex-col gap-1.5">
+        <ul className="flex flex-col gap-1">
           {NAV_ITEMS.map((item) => (
             <li key={item.to}>
-              {/* NavLink adds the active style by itself when the URL matches */}
               <NavLink
                 to={item.to}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center rounded-xl px-3.5 py-3 text-[15px] leading-[18px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent',
-                    isActive
-                      ? 'bg-brand-accent font-semibold text-brand-ink'
-                      : 'font-medium text-soft hover:bg-brand-panel hover:text-on-dark'
+                    'flex items-center gap-3.5 rounded-xl px-3.5 py-3 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent',
+                    isActive ? 'bg-brand-panel font-semibold text-on-dark' : 'text-soft hover:bg-brand-panel/60 hover:text-on-dark'
                   )
                 }
               >
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className={cn('size-1.5 shrink-0 rounded-full', isActive ? 'bg-brand-accent' : 'bg-soft-2')}
+                    />
+                    {item.label}
+                  </>
+                )}
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
 
-      {/* User: pushed to the bottom by mt-auto */}
-      <div className="mt-auto flex items-center gap-3 py-3">
-        <span
-          aria-hidden="true"
-          className="flex size-10.5 shrink-0 items-center justify-center rounded-full bg-brand-accent font-display text-[15px] leading-[normal] font-bold text-brand-ink"
-        >
-          {iniciales(nombreUsuario)}
-        </span>
-        <div className="flex min-w-0 flex-col gap-px">
-          <p className="truncate text-[14.5px] leading-[normal] font-semibold text-surface-white">{nombreUsuario}</p>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="self-start text-[12.5px] leading-[normal] text-soft-2 transition-colors hover:text-on-dark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
-          >
-            Salir
-          </button>
-        </div>
-      </div>
+      {/* Usuario: mismo bloque que el del comerciante, empujado al fondo con mt-auto */}
+      <SidebarUser nombre={nombreUsuario} onLogout={onLogout} />
     </aside>
   );
 }
