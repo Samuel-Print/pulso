@@ -9,6 +9,8 @@ import { PublicLayout } from '../layouts/PublicLayout';
 import { SellerLayout } from '../layouts/SellerLayout';
 import { RequireAdmin } from '../layouts/RequireAdmin';
 import AccountsPage from "../../users/pages/AccountsPage";
+import { AdminLayout } from '../layouts/AdminLayout';
+import StatisticsPage from '../../statistics/pages/StatisticsPage';
 import DiscoverPage from '../../map/pages/DiscoverPage';
 import MiniStorePage from '../../map/pages/MiniStorePage';
 import ManualProductPage from "../../catalog/pages/ManualProductPage";
@@ -85,6 +87,22 @@ export default function AppRoutes() {
           {/* "Negocios" del administrador usa la misma vista que "Explorar negocios" del comerciante */}
           <Route path="/admin/negocios" element={<Navigate to="/explorar" replace />} />
         </Route>
+      </Route>
+
+      {/* Administrator area: AdminSidebar. Only reachable with an administrator session */}
+      <Route path="/admin" element={<AdminLayout />}>
+        {/* Entering /admin lands on the statistics */}
+        <Route index element={<Navigate to="estadisticas" replace />} />
+        <Route path="estadisticas" element={<StatisticsPage />} />
+
+        {/* Sidebar sections (same paths as NAV_ITEMS in AdminSidebar.tsx) */}
+        <Route path="cuentas" element={<Pendiente nombre="Cuentas" />} />
+        <Route path="negocios" element={<Pendiente nombre="Negocios" />} />
+        <Route path="mis-negocios" element={<Pendiente nombre="Mis negocios" />} />
+        <Route path="catalogo" element={<Pendiente nombre="Catálogo con IA" />} />
+        <Route path="canales-de-venta" element={<Pendiente nombre="Canales de venta" />} />
+        <Route path="mi-cuenta" element={<MyAccountPage />} />
+        <Route path="ayuda" element={<Pendiente nombre="Ayuda" />} />
       </Route>
     </Routes>
   );

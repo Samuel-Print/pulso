@@ -28,7 +28,7 @@ export function SellerLayout() {
     loading: cargandoNegocios,
     error: errorNegocios,
     retry: recargarNegocios,
-  } = useOwnEstablishments(tieneAcceso);
+  } = useOwnEstablishments(tieneAcceso && !esAdministrador(session?.usuario.rol ?? ''));
 
   // While the drawer is open: Escape closes it and the page behind does not scroll
   useEffect(() => {
@@ -50,6 +50,11 @@ export function SellerLayout() {
   // No session, or a role without access to the panel: back to the login
   if (!session || !tieneAcceso) {
     return <Navigate to="/login" replace />;
+  }
+
+  // Administrators have their own area (with the statistics entry in its menu)
+  if (esAdministrador(session.usuario.rol)) {
+    return <Navigate to="/admin/estadisticas" replace />;
   }
 
   // If nothing was chosen yet (or the chosen one disappeared), the first business is the active one

@@ -1,5 +1,6 @@
 import axios from "axios";
-import { getToken } from "../utils/authStorage";
+// The token lives inside the session saved at login (localStorage or sessionStorage)
+import { getToken } from "../../auth/services/authStorage";
 
 // Same base URL and fallback as auth/services/authApi.ts: it already includes "/api",
 // so the paths used with this client look like "/catalog/productos" (no "/api" prefix).
