@@ -1,5 +1,4 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { Routes, Route, Navigate } from "react-router-dom";
 import RegisterEstablishmentPage from "../../establishments/pages/RegisterEstablishmentPage";
 import EditEstablishmentPage from "../../establishments/pages/EditEstablishmentPage";
 import LandingPage from "../../pages/LandingPage";
