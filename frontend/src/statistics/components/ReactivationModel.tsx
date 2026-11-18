@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button } from '../../shared/components/Button';
 import { Message } from '../../shared/components/Message';
 import { parseApiError } from '../../shared/utils/apiError';
 import { REACTIVATION_DEFAULTS, REACTIVATION_RANGES } from '../constants';
@@ -17,6 +18,11 @@ interface ReactivationModelProps {
 
 // Milliseconds between frames of the playback
 const FRAME_MS = 60;
+
+// Letters of the equations painted with the color of their compartment on the dark panel
+const closedVar = <span className="font-bold text-status-cerrado">S</span>;
+const recoveringVar = <span className="font-bold text-status-recuperacion">I</span>;
+const activeVar = <span className="font-bold text-status-normal">R</span>;
 
 // SIR-type section: closed businesses reopen through contact with recovering ones, which then consolidate as active.
 // Initial counts come from the API; beta, gamma and the horizon are adjustable parameters.
@@ -83,12 +89,14 @@ export function ReactivationModel({ datos }: ReactivationModelProps) {
       ? 'No hay negocios cerrados temporalmente: no queda nada por reabrir.'
       : totales.enRecuperacion === 0
         ? 'Ningún negocio está en recuperación, así que no hay quién impulse la reapertura de los cerrados.'
-        : `Con β=${beta.toFixed(2)} y γ=${gamma.toFixed(2)}, los negocios en recuperación alcanzan su máximo (${Math.round(peak.value)}) hacia el día ${peak.day}.`;
+        : peak.day === 0
+          ? `Con β=${beta.toFixed(2)} y γ=${gamma.toFixed(2)} (R₀ efectivo ${effective.toFixed(2)}, menor que 1) los negocios en recuperación no crecen: parten de su máximo (${Math.round(peak.value)}) y solo disminuyen.`
+          : `Con β=${beta.toFixed(2)} y γ=${gamma.toFixed(2)}, los negocios en recuperación alcanzan su máximo (${Math.round(peak.value)}) hacia el día ${peak.day}.`;
 
   return (
-    <section aria-label="Modelo SIR de reactivación comercial" className="flex flex-col gap-5 rounded-2xl bg-[#12181d] p-8 text-white">
+    <section aria-label="Modelo SIR de reactivación comercial" className="flex flex-col gap-5 rounded-[20px] border border-line-default bg-surface-white p-8 text-brand-ink">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/60">Modelo matemático · EDO</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-mute">Modelo matemático · EDO</p>
         <h2 className="font-display text-[28px] font-bold leading-8 tracking-[-0.02em]">Modelo SIR de reactivación comercial</h2>
       </header>
 
@@ -99,10 +107,10 @@ export function ReactivationModel({ datos }: ReactivationModelProps) {
       )}
 
       <div className="flex gap-4">
-        <pre className="flex-1 rounded-xl border border-white/10 p-4 font-mono text-[13px] leading-6 text-white/80">
-{`dS/dt = −β·S·I / N
-dI/dt =  β·S·I / N − γ·I
-dR/dt =  γ·I`}
+        <pre className="flex flex-1 flex-col justify-center rounded-xl border border-line-default bg-surface-paper p-4 font-mono text-[13px] leading-6 text-body">
+          <span className="block">d{closedVar}/dt = −β·{closedVar}·{recoveringVar} / N</span>
+          <span className="block">d{recoveringVar}/dt =  β·{closedVar}·{recoveringVar} / N − γ·{recoveringVar}</span>
+          <span className="block">d{activeVar}/dt =  γ·{recoveringVar}</span>
         </pre>
         <div className="flex-1">
           <ReproductionGauge basic={basic} effective={effective} hasClosed={hasClosed} />
@@ -113,16 +121,12 @@ dR/dt =  γ·I`}
         <RangeField label="Contagio β" value={beta} decimals={2} {...REACTIVATION_RANGES.beta} onChange={setBeta} />
         <RangeField label="Consolidación γ" value={gamma} decimals={2} {...REACTIVATION_RANGES.gamma} onChange={setGamma} />
         <RangeField label="Horizonte" value={horizon} suffix=" días" {...REACTIVATION_RANGES.horizon} onChange={setHorizon} />
-        <button
-          type="button"
-          onClick={playing ? () => setPlaying(false) : play}
-          className="h-10 shrink-0 rounded-full bg-white px-5 text-[14px] font-semibold text-[#12181d]"
-        >
+        <Button variant="primary" onClick={playing ? () => setPlaying(false) : play} className="shrink-0">
           {playing ? 'Pausar' : 'Reproducir evolución'}
-        </button>
+        </Button>
       </div>
 
-      <div className="flex items-center gap-5 text-[13px] text-white/80">
+      <div className="flex items-center gap-5 text-[13px] text-body-2">
         <span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-status-cerrado" />Cerrados (S)</span>
         <span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-status-recuperacion" />En recuperación (I)</span>
         <span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-status-normal" />Activos (R)</span>
@@ -141,21 +145,21 @@ dR/dt =  γ·I`}
       </div>
 
       <dl className="grid grid-cols-3 gap-3">
-        <div className="rounded-xl border border-white/10 p-4">
-          <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/60">Pico en recuperación</dt>
-          <dd className="font-display text-[24px] font-bold">{Math.round(peak.value)} <span className="text-[13px] font-normal text-white/60">día {peak.day}</span></dd>
+        <div className="rounded-xl border border-line-default bg-surface-paper p-4">
+          <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-mute">Pico en recuperación</dt>
+          <dd className="font-display text-[24px] font-bold">{Math.round(peak.value)} <span className="text-[13px] font-normal text-mute">día {peak.day}</span></dd>
         </div>
-        <div className="rounded-xl border border-white/10 p-4">
-          <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/60">Activos al día {cursor}</dt>
-          <dd className="font-display text-[24px] font-bold">{Math.round(city.active[cursor])} <span className="text-[13px] font-normal text-white/60">de {population}</span></dd>
+        <div className="rounded-xl border border-line-default bg-surface-paper p-4">
+          <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-mute">Activos al día {cursor}</dt>
+          <dd className="font-display text-[24px] font-bold">{Math.round(city.active[cursor])} <span className="text-[13px] font-normal text-mute">de {population}</span></dd>
         </div>
-        <div className="rounded-xl border border-white/10 p-4">
-          <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/60">Cerrados sin reabrir</dt>
+        <div className="rounded-xl border border-line-default bg-surface-paper p-4">
+          <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-mute">Cerrados sin reabrir</dt>
           <dd className="font-display text-[24px] font-bold">{Math.round(city.closed[horizon])}</dd>
         </div>
       </dl>
 
-      <p className="text-[14px] text-white/80">{insight}</p>
+      <p className="text-[14px] text-body-2">{insight}</p>
     </section>
   );
 }

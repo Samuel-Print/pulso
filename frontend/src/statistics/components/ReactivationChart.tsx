@@ -28,12 +28,12 @@ export function ReactivationChart({ trajectory, day }: ReactivationChartProps) {
 
   return (
     <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label="Evolución de negocios cerrados, en recuperación y activos">
-      <g className="text-white/40" stroke="currentColor" strokeWidth={1}>
+      <g className="text-line-default" stroke="currentColor" strokeWidth={1}>
         {yTicks.map((t) => (
           <line key={`y${t}`} x1={PAD.left} x2={WIDTH - PAD.right} y1={y(t)} y2={y(t)} strokeDasharray="3 4" />
         ))}
       </g>
-      <g className="fill-white/60 font-mono text-[10px]">
+      <g className="fill-mute font-mono text-[10px]">
         {yTicks.map((t) => (
           <text key={`yl${t}`} x={PAD.left - 8} y={y(t) + 3} textAnchor="end">
             {t}
@@ -52,9 +52,9 @@ export function ReactivationChart({ trajectory, day }: ReactivationChartProps) {
         <path d={path(trajectory.active)} className="text-status-normal" stroke="currentColor" />
       </g>
 
-      <circle cx={x(peak.day)} cy={y(peak.value)} r={5} className="fill-status-recuperacion stroke-white" strokeWidth={1.5} />
+      <circle cx={x(peak.day)} cy={y(peak.value)} r={5} className="fill-status-recuperacion stroke-surface-white" strokeWidth={2} />
 
-      <line x1={x(day)} x2={x(day)} y1={PAD.top} y2={PAD.top + plotH} stroke="white" strokeWidth={1} strokeDasharray="4 3" />
+      <line x1={x(day)} x2={x(day)} y1={PAD.top} y2={PAD.top + plotH} className="stroke-brand-ink" strokeWidth={1} strokeDasharray="4 3" />
     </svg>
   );
 }
